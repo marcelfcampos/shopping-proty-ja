@@ -1,0 +1,390 @@
+/* ============================================================
+   GRUPLACE — PADRÃO VISUAL DAS PÁGINAS DE LOJAS
+   Referência visual: Zara
+   Aplicação: lojas do protótipo consumidor, exceto Zara
+   ============================================================ */
+
+html,
+body {
+    background-color: #f4f5f7;
+}
+
+html {
+    scrollbar-gutter: stable;
+}
+
+/* Painéis de Novidades e Ofertas */
+.feed-panel {
+    --line: #e7e5dd;
+    --muted: #8a8880;
+    --text: #111111;
+    --blue: #0a66ff;
+    --secondary: #4a4a4a;
+    --shadow: 0 1px 2px rgba(17,17,17,.04),
+              0 8px 24px rgba(17,17,17,.04);
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.feed-panel *,
+.feed-panel *::before,
+.feed-panel *::after {
+    box-sizing: border-box;
+}
+
+.feed-panel > section {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.feed-panel .section-label {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+/* Cards de promoção */
+.feed-panel .promotion-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.feed-panel .promotion-card {
+    padding: 15px;
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    background: #fff;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.feed-panel .promotion-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(17,17,17,.06);
+}
+
+.feed-panel .promotion-card__top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.feed-panel .promotion-card__discount {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #f5f4ef;
+    color: #111;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.feed-panel .promotion-card__title {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.feed-panel .promotion-card__description {
+    margin: 3px 0 0;
+    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.4;
+}
+
+/* Listas horizontais de cards */
+.feed-panel .store-feed-row,
+.feed-panel .launch-row {
+    display: flex;
+    gap: 14px;
+    margin-top: 16px;
+    padding-bottom: 6px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    max-width: 100%;
+    scrollbar-width: thin;
+}
+
+.feed-panel .store-feed-post {
+    flex: 0 0 220px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    scroll-snap-align: start;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: var(--shadow);
+    transition: transform .2s ease,
+                box-shadow .2s ease,
+                border-color .2s ease;
+}
+
+.feed-panel .store-feed-post:hover {
+    transform: translateY(-2px);
+    border-color: #dcdad5;
+}
+
+.feed-panel .store-feed-image {
+    position: relative;
+    aspect-ratio: 1.1 / 1;
+    overflow: hidden;
+    background: #e8e6e1;
+}
+
+.feed-panel .store-feed-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .6s cubic-bezier(.2,.7,.2,1);
+}
+
+.feed-panel .store-feed-post:hover .store-feed-image img {
+    transform: scale(1.03);
+}
+
+.feed-panel .store-feed-tag {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 0 9px;
+    border: 1px solid rgba(255,255,255,.65);
+    border-radius: 999px;
+    background: rgba(255,255,255,.92);
+    color: #252525;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    box-shadow: 0 3px 10px rgba(17,17,17,.08);
+}
+
+.feed-panel .store-feed-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+}
+
+.feed-panel .store-feed-post-title {
+    margin: 0;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.feed-panel .store-feed-description {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+.feed-panel .store-feed-product {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 10px;
+}
+
+.feed-panel .store-feed-product-name {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+
+/* Preço original em ofertas — Gruplace */
+.feed-panel .store-feed-price-old {
+    display: inline-block;
+    margin-right: 6px;
+    color: #8b8b8b;
+    font-size: 10px;
+    font-weight: 400;
+    text-decoration: line-through;
+}
+
+.feed-panel .store-feed-price {
+    flex: 0 0 auto;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Cards de resumo de lançamentos */
+.feed-panel .launch-card {
+    flex: 0 0 220px;
+    scroll-snap-align: start;
+}
+
+.feed-panel .launch-card--summary {
+    padding: 17px;
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    background: #fff;
+}
+
+.feed-panel .launch-card__tag {
+    display: inline-flex;
+    padding: 5px 9px;
+    border: 1px solid rgba(10,102,255,.18);
+    border-radius: 999px;
+    background: rgba(10,102,255,.06);
+    color: #0a66ff;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.feed-panel .launch-card__title {
+    margin: 11px 0 0;
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.feed-panel .launch-card__description {
+    margin: 5px 0 0;
+    color: var(--secondary);
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+/* Card de destaque da Visão geral */
+#tab-content .highlight-card {
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e7e5dd;
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(17,17,17,.04),
+                0 8px 24px rgba(17,17,17,.04);
+}
+
+#tab-content .highlight-card-body {
+    background: #fff;
+}
+
+/* Cards antigos de produtos, enquanto a estrutura é adaptada */
+#tab-content .content-section .product-card {
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #e7e5dd;
+    border-radius: 15px;
+    box-shadow: 0 1px 2px rgba(17,17,17,.04),
+                0 8px 24px rgba(17,17,17,.04);
+}
+
+#tab-content .content-section .product-image-wrap {
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+/* Cupons */
+#tab-content .content-section .coupon-card {
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #e7e5dd;
+    border-radius: 15px;
+    box-shadow: 0 1px 2px rgba(17,17,17,.04),
+                0 8px 24px rgba(17,17,17,.04);
+}
+
+#tab-content .content-section .coupon-card + .coupon-card {
+    margin-top: 12px;
+}
+
+#tab-content .content-section .coupon-btn {
+    transition: background-color .2s ease,
+                transform .15s ease;
+}
+
+/* Responsividade */
+@media (max-width: 600px) {
+    .feed-panel .promotion-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .feed-panel .store-feed-post,
+    .feed-panel .launch-card {
+        flex-basis: 190px;
+    }
+}
+
+/* Logo Adidas — avatar exclusivo da loja */
+.store-avatar--adidas {
+    background: #ffffff;
+}
+
+.store-avatar--adidas .store-avatar-adidas-logo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 0;
+}
+
+/* Logo Apple — avatar exclusivo da loja */
+.store-avatar--apple {
+    background: #ffffff;
+}
+
+.store-avatar--apple .store-avatar-apple-logo {
+    display: block;
+    width: 70%;
+    height: 70%;
+    object-fit: contain;
+    padding: 10%;
+}
+
+/* =========================================
+   PADRONIZAÇÃO DOS CARDS — ABA NOVIDADES
+   Mantém a aba Ofertas inalterada
+   ========================================= */
+/* =========================================
+   PADRONIZAÇÃO DOS CARDS — ABA NOVIDADES
+   Altura igual à aba Ofertas: 332px
+   Não altera os cards de Ofertas
+   ========================================= */
+
+.feed-panel #zara-dynamic-news .launch-card {
+    height: 343px;
+    min-height: 343px;
+    max-height: 343px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* Imagem com altura ajustada */
+.feed-panel #zara-dynamic-news .store-feed-image {
+    flex: 0 0 auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.1 / 1;
+}
+
+/* Conteúdo ocupa o espaço restante */
+.feed-panel #zara-dynamic-news .store-feed-content {
+    flex: 0 0 143px;
+    height: 143px;
+    min-height: 143px;
+    max-height: 143px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
