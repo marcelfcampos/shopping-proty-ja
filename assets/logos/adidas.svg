@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 240 180"
+     role="img"
+     aria-labelledby="title">
+  <title id="title">Adidas</title>
+
+  <g fill="#000000">
+    <path d="M91 18 L119 18 L205 128 L177 128 Z"/>
+    <path d="M54 55 L82 55 L139 128 L111 128 Z"/>
+    <path d="M17 92 L45 92 L73 128 L45 128 Z"/>
+    <text x="120" y="160"
+          text-anchor="middle"
+          font-family="Arial, Helvetica, sans-serif"
+          font-size="30"
+          font-weight="900"
+          letter-spacing="2">adidas</text>
+  </g>
+</svg>
