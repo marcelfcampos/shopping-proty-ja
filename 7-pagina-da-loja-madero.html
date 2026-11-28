@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-nav-side="left">
+<head>
+    <meta charset="UTF-8">
+    <!-- Aplica o lado do menu antes da renderização (evita o "pulo" da sidebar) -->
+    <script>
+        try {
+            var s = localStorage.getItem('gruplace:navSide');
+            if (s === 'right' || s === 'left') {
+                document.documentElement.setAttribute('data-nav-side', s);
+            }
+        } catch (e) {}
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>gruplace - MADERO Detalhes</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/shared/base.css">
+    <link rel="stylesheet" href="css/pages/store-page.css">
+    <link rel="stylesheet" href="css/pages/store-page-zara-standard.css">
+    <link rel="stylesheet" href="css/shared/bottom-nav.css">
+
+
+    <style>
+        .feed-panel {
+            --line: #e7e5dd;
+            --muted: #8a8880;
+            --text: #111111;
+            --blue: #0a66ff;
+            --secondary: #4a4a4a;
+            --shadow: 0 1px 2px rgba(17, 17, 17, .04), 0 8px 24px rgba(17, 17, 17, .04);
+            min-width: 0;
+            max-width: 100%;
+        }
+        .feed-panel > section { min-width: 0; max-width: 100%; }
+        .feed-panel, .feed-panel *, .feed-panel *::before, .feed-panel *::after { box-sizing: border-box; }
+
+        .feed-panel .section-label { margin: 0 0 14px; color: var(--muted); font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+
+        /* Cards de promoção */
+        .feed-panel .promotion-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .feed-panel .promotion-card { padding: 15px; border: 1px solid var(--line); border-radius: 15px; background: #fff; transition: transform .15s ease, box-shadow .15s ease; }
+        .feed-panel .promotion-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(17, 17, 17, .06); }
+        .feed-panel .promotion-card__top { display: flex; align-items: center; gap: 10px; }
+        .feed-panel .promotion-card__discount { width: 46px; height: 46px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #f5f4ef; color: #111; font-size: 9px; font-weight: 700; }
+        .feed-panel .promotion-card__title { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.3; }
+        .feed-panel .promotion-card__description { margin: 3px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+
+        /* Feed horizontal */
+        .feed-panel .store-feed-row { display: flex; gap: 14px; margin-top: 16px; padding-bottom: 6px; overflow-x: auto; scroll-snap-type: x mandatory; max-width: 100%; }
+        .feed-panel .store-feed-post { flex: 0 0 220px; display: flex; flex-direction: column; scroll-snap-align: start; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: var(--shadow); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+        .feed-panel .store-feed-post:hover { transform: translateY(-2px); border-color: #dcdad5; }
+        .feed-panel .store-feed-image { position: relative; aspect-ratio: 1.1 / 1; overflow: hidden; background: #e8e6e1; }
+        .feed-panel .store-feed-image img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+        .feed-panel .store-feed-post:hover .store-feed-image img { transform: scale(1.03); }
+        .feed-panel .store-feed-tag { position: absolute; top: 10px; left: 10px; display: inline-flex; align-items: center; min-height: 24px; padding: 0 9px; border: 1px solid rgba(255, 255, 255, .65); border-radius: 999px; background: rgba(255, 255, 255, .92); color: #252525; font-size: 9px; font-weight: 700; letter-spacing: .06em; box-shadow: 0 3px 10px rgba(17, 17, 17, .08); }
+        .feed-panel .store-feed-content {
+            display: grid;
+            grid-template-rows: 34px 38px 1fr;
+            align-content: start;
+            gap: 6px;
+            padding: 12px;
+            min-height: 112px;
+            box-sizing: border-box;
+        }
+
+        .feed-panel .store-feed-post-title {
+            margin: 0;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 17px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .feed-panel .store-feed-description {
+            margin: 0;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 19px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .feed-panel .store-feed-product {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            align-self: end;
+            min-height: 24px;
+            margin: 0;
+            padding-top: 8px;
+        }
+
+        .feed-panel .store-feed-product-name {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .feed-panel .store-feed-price {
+            flex: 0 0 auto;
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* Ações: Curtir / Salvar / Compartilhar */
+        .feed-panel .store-feed-actions { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 12px; border-top: 1px solid var(--line); }
+        .feed-panel .store-feed-action { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 0; background: transparent; color: #555550; cursor: pointer; font: inherit; font-size: 9.5px; font-weight: 600; transition: background .18s ease, color .18s ease, transform .12s ease; }
+        .feed-panel .store-feed-action + .store-feed-action { border-left: 1px solid var(--line); }
+        .feed-panel .store-feed-action:hover { background: #f5f4ef; color: #111; }
+        .feed-panel .store-feed-action:active { transform: scale(.97); }
+        .feed-panel .store-feed-action.is-active { color: var(--blue); font-weight: 700; }
+        .feed-panel .store-feed-action svg { width: 14px; height: 14px; flex: 0 0 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+        .feed-panel .store-feed-action.is-active svg { stroke-width: 2.15; }
+        .feed-panel .store-feed-action.share-flash { animation: feedPanelShare .28s ease; }
+        @keyframes feedPanelShare { 50% { transform: scale(.96); } }
+
+        .feed-panel .store-feed-toast { position: fixed; right: 20px; bottom: 20px; z-index: 1100; max-width: calc(100vw - 40px); padding: 12px 16px; border-radius: 8px; background: #111; color: #fff; font-size: 13px; opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease; }
+        .feed-panel .store-feed-toast.is-visible { opacity: 1; transform: translateY(0); }
+
+        /* Lançamentos (aba Novidades): cards de resumo */
+        .feed-panel .launch-row { display: flex; gap: 14px; margin-top: 16px; padding-bottom: 6px; overflow-x: auto; scroll-snap-type: x mandatory; max-width: 100%; }
+        .feed-panel .launch-card,
+        .feed-panel .store-feed-post.launch-card { flex: 0 0 220px; scroll-snap-align: start; }
+        .feed-panel .launch-card--summary { padding: 17px; border: 1px solid var(--line); border-radius: 15px; background: #fff; }
+        .feed-panel .launch-card__tag { display: inline-flex; padding: 5px 9px; border-radius: 999px; background: rgba(10, 102, 255, .06); border: 1px solid rgba(10, 102, 255, .18); color: #0a66ff; font-size: 10px; font-weight: 600; text-transform: uppercase; }
+        .feed-panel .launch-card__title { margin: 11px 0 0; font-size: 15px; font-weight: 650; }
+        .feed-panel .launch-card__description { margin: 5px 0 0; color: var(--secondary); font-size: 12.5px; line-height: 1.5; }
+
+
+        /* Ícones de redes sociais / site */
+        .store-social { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+        .store-social-link { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%; background: #f4f5f7; color: #1e1b4b; font-size: 18px; line-height: 1; text-decoration: none; transition: opacity .2s ease, transform .15s ease; }
+        .store-social-link:hover { opacity: .8; transform: translateY(-1px); }
+        .store-social-link:focus-visible { outline: 2px solid #0a66ff; outline-offset: 2px; }
+    
+        .coupon-disclaimer { font-size: 9px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+
+        .feed-panel .coupon-card .coupon-terms {
+            display: block;
+            margin-top: 24px !important;
+            padding-top: 8px;
+        }
+
+        .store-avatar .store-avatar-text {
+            font-size: 1rem;
+        }
+
+
+
+        /* Alinhamento exclusivo dos cards da aba Ofertas */
+        .feed-panel[data-panel="ofertas"] .store-feed-post {
+            display: flex;
+            flex-direction: column;
+            align-self: stretch;
+        }
+
+        .feed-panel[data-panel="ofertas"] .store-feed-image {
+            width: 100%;
+            aspect-ratio: 1.1 / 1;
+            flex: 0 0 auto;
+        }
+
+        .feed-panel[data-panel="ofertas"] .store-feed-content {
+            display: grid;
+            grid-template-rows: 34px 38px 1fr;
+            align-content: start;
+            gap: 6px;
+            min-height: 112px;
+            box-sizing: border-box;
+        }
+
+        .feed-panel[data-panel="ofertas"] .store-feed-post-title {
+            height: 34px;
+            min-height: 34px;
+            margin: 0;
+            line-height: 17px;
+            overflow: hidden;
+        }
+
+        .feed-panel[data-panel="ofertas"] .store-feed-description {
+            height: 38px;
+            min-height: 38px;
+            margin: 0;
+            line-height: 19px;
+            overflow: hidden;
+        }
+
+        .feed-panel[data-panel="ofertas"] .store-feed-product {
+            align-self: end;
+            margin: 0;
+            padding-top: 8px;
+        }
+
+</style>
+
+</head>
+<body>
+
+    <!-- ============================================================
+         SHELL PRINCIPAL RESPONSIVO
+         ============================================================ -->
+    <div class="app-shell">
+
+        <!-- ========== BARRA LATERAL (desktop) ========== -->
+        <aside class="app-sidebar" aria-label="Navegação principal">
+
+            <!-- Marca -->
+            <a href="index.html" class="sidebar-brand" aria-label="Voltar para o início">
+                <span class="brand-logo">gp</span>
+                <span class="brand-name">gruplace</span>
+            </a>
+
+            <!-- Navegação -->
+            <nav class="sidebar-nav">
+                <a href="3-inicio-feed.html" class="sidebar-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="sidebar-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 10.5 12 3l9 7.5"></path>
+                        <path d="M5 9.8V21h14V9.8"></path>
+                    </svg>
+                    Início
+                </a>
+                <a href="6-Lojas-categorias.html" class="sidebar-link sidebar-link--active">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="sidebar-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9l1.5-5h15L21 9"></path>
+                        <path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"></path>
+                        <path d="M9 20v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"></path>
+                        <path d="M3 9h18"></path>
+                    </svg>
+                    Lojas
+                </a>
+                <a href="9-favoritos.html" class="sidebar-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="sidebar-link-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                    Favoritos
+                </a>
+                
+                <a href="10-IA-encontrei-para-mim.html" class="sidebar-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="sidebar-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2a10 10 0 1 0 10 10H12V2z"></path>
+                        <path d="M12 12l2.1 12.1"></path>
+                        <path d="M12 12l4.3-8.6"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    IA Concierge
+                </a>
+                <a href="11-perfil.html" class="sidebar-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="sidebar-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                        <circle cx="12" cy="9" r="3.4"></circle>
+                        <path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"></path>
+                    </svg>
+                    Perfil
+                </a>
+            </nav>
+
+            <!-- Rodapé da sidebar (alternar posição) -->
+            <div class="sidebar-footer">
+                
+            </div>
+        </aside>
+
+        <!-- ========== COLUNA PRINCIPAL (Detalhes da Loja) ========== -->
+        <main class="app-main">
+
+            <!-- CABEÇALHO / CAPA DA LOJA -->
+            <header class="store-cover">
+                <!-- Imagem de Capa -->
+                <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&auto=format&fit=crop&q=80" alt="Capa Loja Madero" class="store-cover-image">
+                <div class="store-cover-gradient"></div>
+
+                <!-- Botão Voltar -->
+                <button class="store-back-btn" aria-label="Voltar">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="store-back-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+            </header>
+
+            <!-- CONTEÚDO PRINCIPAL -->
+            <div class="store-content stack-5">
+
+                <!-- Perfil e Botão Seguir -->
+                <div class="store-profile-row">
+                    <!-- Avatar da Madero -->
+                    <div class="store-avatar">
+                        <span class="store-avatar-text">MADERO</span>
+                    </div>
+                    <!-- Botão Seguir Interativo -->
+                    <button id="btn-follow" class="store-follow-btn">
+                        + Seguir
+                    </button>
+                </div>
+
+                <!-- Informações da Loja -->
+                <div>
+                    <h1 class="store-title">MADERO</h1>
+                    <p class="store-subtitle">Restaurante</p>
+                    <div class="store-location">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="store-location-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <span>Piso L1 • Loja 215</span>
+                    </div>
+                </div>
+
+                <!-- Abas de Navegação (Visão geral, Novidades, Ofertas, Cupons) -->
+                <nav class="store-tabs no-scrollbar">
+                    <button class="tab-btn tab-btn--active" data-tab="visao-geral">
+                        Visão geral
+                    </button>
+                    <button class="tab-btn tab-btn--hoverable" data-tab="novidades">
+                        Novidades
+                    </button>
+                    <button class="tab-btn tab-btn--hoverable" data-tab="ofertas">
+                        Ofertas
+                    </button>
+                    <button class="tab-btn tab-btn--hoverable" data-tab="cupons">
+                        Cupons
+                    </button>
+                </nav>
+
+                <!-- CONTEÚDO DA ABA ATIVA -->
+                <div id="tab-content" class="stack-6">
+                    <div data-panel="visao-geral" class="stack-6">
+
+                    <!-- Seção: Sobre a loja -->
+                    <section class="store-about">
+                        <h2 class="section-title store-about-title">Sobre a loja</h2>
+                        <p class="store-about-text">
+                            O Madero é uma rede brasileira de hamburgueria e restaurante, conhecida por hambúrgueres artesanais e ambiente descontraído.
+                        </p>
+
+                            <!-- Redes sociais e site da loja -->
+                            <nav class="store-social" aria-label="Redes sociais e site da loja">
+                                <a class="store-social-link" href="https://www.instagram.com/madeirobr/" target="_blank" rel="noopener noreferrer" aria-label="Instagram do Madero">
+                                    <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+                                </a>
+                                <a class="store-social-link" href="https://wa.me/5541985134114" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp do Madero">
+                                    <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                                </a>
+                                <a class="store-social-link" href="https://www.facebook.com/jeronimomadeiro/" target="_blank" rel="noopener noreferrer" aria-label="Facebook do Madero">
+                                    <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
+                                </a>
+                                <a class="store-social-link" href="https://www.tiktok.com/@madero" target="_blank" rel="noopener noreferrer" aria-label="TikTok do Madero">
+                                    <i class="fa-brands fa-tiktok" aria-hidden="true"></i>
+                                </a>
+                                <a class="store-social-link" href="https://www.restaurantemadero.com.br/" target="_blank" rel="noopener noreferrer" aria-label="Site oficial do Madero">
+                                    <i class="fa-solid fa-globe" aria-hidden="true"></i>
+                                </a>
+                            </nav>
+                    </section>
+                    </div>
+                    <div data-panel="novidades" class="stack-6 feed-panel" style="display:none">
+<section class="content-section novidades-lancamentos">
+<div class="section-header">
+    <h2 class="section-title">Destaques do cardápio</h2>
+</div>
+<div class="launch-row">
+<article class="store-feed-post launch-card" data-post-id="madero-madero-bacon">
+<div class="store-feed-image">
+<img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1200&q=85" alt="Madero Bacon" loading="lazy">
+<span class="store-feed-tag">DESTAQUE DO CARDÁPIO</span>
+</div>
+<div class="store-feed-content">
+<h3 class="store-feed-post-title">Madero Bacon</h3>
+<p class="store-feed-description">Um hambúrguer suculento com bacon e combinação especial de ingredientes.</p>
+<div class="store-feed-product">
+<span class="store-feed-product-name">Hambúrguer Madero Bacon</span>
+<span class="store-feed-price">R$ 49,90</span>
+</div>
+
+
+</div>
+</article>
+<article class="store-feed-post launch-card" data-post-id="madero-cheeseburger">
+<div class="store-feed-image">
+<img src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=1200&q=85" alt="Cheeseburger" loading="lazy">
+<span class="store-feed-tag">DESTAQUE DO CARDÁPIO</span>
+</div>
+<div class="store-feed-content">
+<h3 class="store-feed-post-title">Cheeseburger</h3>
+<p class="store-feed-description">Uma combinação clássica de hambúrguer, queijo e pão crocante.</p>
+<div class="store-feed-product">
+<span class="store-feed-product-name">Cheeseburger</span>
+<span class="store-feed-price">R$ 39,90</span>
+</div>
+
+
+</div>
+</article>
+<article class="store-feed-post launch-card" data-post-id="madero-fritas">
+<div class="store-feed-image">
+<img src="https://images.unsplash.com/photo-1571091718767-18b5b1457add?auto=format&fit=crop&w=1200&q=85" alt="Fritas crocantes" loading="lazy">
+<span class="store-feed-tag">DESTAQUE DO CARDÁPIO</span>
+</div>
+<div class="store-feed-content">
+<h3 class="store-feed-post-title">Fritas crocantes</h3>
+<p class="store-feed-description">Uma opção saborosa para acompanhar seu hambúrguer ou compartilhar.</p>
+<div class="store-feed-product">
+<span class="store-feed-product-name">Porção de fritas</span>
+<span class="store-feed-price">R$ 19,90</span>
+</div>
+
+
+</div>
+</article>
+<article class="store-feed-post launch-card" data-post-id="madero-brownie">
+<div class="store-feed-image">
+<img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=1200&q=85" alt="Brownie com sorvete" loading="lazy">
+<span class="store-feed-tag">DESTAQUE DO CARDÁPIO</span>
+</div>
+<div class="store-feed-content">
+<h3 class="store-feed-post-title">Brownie com sorvete</h3>
+<p class="store-feed-description">Uma sobremesa que combina brownie de chocolate com uma deliciosa porção de sorvete.</p>
+<div class="store-feed-product">
+<span class="store-feed-product-name">Brownie com sorvete</span>
+<span class="store-feed-price">R$ 24,90</span>
+</div>
+
+
+</div>
+</article>
+</div>
+<div class="section-header" style="margin-top: 8px;">
+    <h2 class="section-title">Clássicos Madero</h2>
+</div>
+
+<div class="launch-row launch-row--summary">
+<article class="launch-card launch-card--summary">
+<span class="launch-card__tag">Destaque</span>
+<h3 class="launch-card__title">Clássicos da casa</h3>
+<p class="launch-card__description">Conheça os hambúrgueres preparados com ingredientes selecionados e o tradicional pão crocante.</p>
+</article>
+<article class="launch-card launch-card--summary">
+<span class="launch-card__tag">Destaque</span>
+<h3 class="launch-card__title">Hambúrgueres</h3>
+<p class="launch-card__description">Sabores para diferentes momentos, com combinações de carnes, queijos e acompanhamentos.</p>
+</article>
+<article class="launch-card launch-card--summary">
+<span class="launch-card__tag">Destaque</span>
+<h3 class="launch-card__title">Acompanhamentos</h3>
+<p class="launch-card__description">Complete sua experiência com batatas fritas e outras opções para compartilhar.</p>
+</article>
+<article class="launch-card launch-card--summary">
+<span class="launch-card__tag">Destaque</span>
+<h3 class="launch-card__title">Sobremesas</h3>
+<p class="launch-card__description">Finalize sua refeição com opções doces para aproveitar cada momento.</p>
+</article>
+</div>
+
+</section>
+<div class="store-feed-toast" role="status" aria-live="polite"></div>
+</div>
+
+<div data-panel="ofertas" class="stack-6 feed-panel" style="display:none">
+
+
+    <div class="section-header">
+        <h2 class="section-title">Ofertas</h2>
+    </div>
+
+
+
+
+
+
+        <div class="store-feed-row">
+
+    <article class="store-feed-post" data-post-id="madero-oferta-bacon">
+        <div class="store-feed-image">
+            <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="Combo Madero Bacon" loading="lazy">
+            <span class="store-feed-tag">COMBO ESPECIAL</span>
+        </div>
+        <div class="store-feed-content">
+            <h3 class="store-feed-post-title">Combo Madero Bacon</h3>
+            <p class="store-feed-description">Experimente o hambúrguer Madero Bacon acompanhado de fritas e bebida.</p>
+            <div class="store-feed-product">
+                <span class="store-feed-product-name">Combo Madero Bacon</span>
+                <span class="store-feed-price">A partir de R$ 59,90</span>
+            </div>
+            
+
+
+        </div>
+    </article>
+
+    <article class="store-feed-post" data-post-id="madero-oferta-cheeseburger">
+        <div class="store-feed-image">
+            <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="Cheeseburger em dobro" loading="lazy">
+            <span class="store-feed-tag">OFERTA ESPECIAL</span>
+        </div>
+        <div class="store-feed-content">
+            <h3 class="store-feed-post-title">Cheeseburger em dobro</h3>
+            <p class="store-feed-description">Aproveite a condição especial na segunda unidade do cheeseburger.</p>
+            <div class="store-feed-product">
+                <span class="store-feed-product-name">Cheeseburger</span>
+                <span class="store-feed-price">Consulte a condição</span>
+            </div>
+            
+
+
+        </div>
+    </article>
+
+    <article class="store-feed-post" data-post-id="madero-oferta-fritas">
+        <div class="store-feed-image">
+            <img src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="Fritas para compartilhar" loading="lazy">
+            <span class="store-feed-tag">COMBO</span>
+        </div>
+        <div class="store-feed-content">
+            <h3 class="store-feed-post-title">Fritas para compartilhar</h3>
+            <p class="store-feed-description">Batatas crocantes para acompanhar seu momento Madero.</p>
+            <div class="store-feed-product">
+                <span class="store-feed-product-name">Porção de fritas</span>
+                <span class="store-feed-price">A partir de R$ 19,90</span>
+            </div>
+            
+
+
+        </div>
+    </article>
+
+    <article class="store-feed-post" data-post-id="madero-oferta-brownie">
+        <div class="store-feed-image">
+            <img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="Brownie com sorvete" loading="lazy">
+            <span class="store-feed-tag">SOBREMESA</span>
+        </div>
+        <div class="store-feed-content">
+            <h3 class="store-feed-post-title">Brownie com sorvete</h3>
+            <p class="store-feed-description">Finalize sua experiência com brownie e sorvete.</p>
+            <div class="store-feed-product">
+                <span class="store-feed-product-name">Brownie com sorvete</span>
+                <span class="store-feed-price">A partir de R$ 24,90</span>
+            </div>
+            
+
+
+        </div>
+    </article>
+
+</div>
+
+<div class="launch-section-title" style="margin-top: 24px; margin-bottom: 14px;">
+    <h2 class="section-title" style="margin: 0;">Combo Madero</h2>
+</div>
+
+        <div class="promotion-grid">
+            <article class="promotion-card">
+                <div class="promotion-card__top">
+                    <span class="promotion-card__discount">COMBO</span>
+                    <div>
+                        <h3 class="promotion-card__title">Combo Madero Bacon</h3>
+                        <p class="promotion-card__description">Hambúrguer, fritas e bebida em uma combinação especial.</p>
+                    </div>
+                </div>
+            </article>
+
+            <article class="promotion-card">
+                <div class="promotion-card__top">
+                    <span class="promotion-card__discount">2ª UN.</span>
+                    <div>
+                        <h3 class="promotion-card__title">Cheeseburger em dobro</h3>
+                        <p class="promotion-card__description">Condição especial na segunda unidade.</p>
+                    </div>
+                </div>
+            </article>
+
+            <article class="promotion-card">
+                <div class="promotion-card__top">
+                    <span class="promotion-card__discount">COMBO</span>
+                    <div>
+                        <h3 class="promotion-card__title">Fritas para compartilhar</h3>
+                        <p class="promotion-card__description">Uma combinação especial para acompanhar seu hambúrguer.</p>
+                    </div>
+                </div>
+            </article>
+
+            <article class="promotion-card">
+                <div class="promotion-card__top">
+                    <span class="promotion-card__discount">DOCE</span>
+                    <div>
+                        <h3 class="promotion-card__title">Brownie com sorvete</h3>
+                        <p class="promotion-card__description">Uma sobremesa especial para finalizar sua experiência.</p>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        
+    </section>
+    <div class="store-feed-toast" role="status" aria-live="polite"></div>
+</div>
+<div data-panel="cupons" class="stack-6" style="display:none">
+    <section class="content-section">
+        <div class="section-header">
+            <h2 class="section-title">Cupons</h2>
+        </div>
+
+        <div class="coupon-card">
+            <div>
+                <span class="coupon-brand">MADERO</span>
+                <h3 class="coupon-title">15% OFF</h3>
+                <p class="coupon-desc">15% de desconto em pedidos a partir de R$ 80.</p>
+                <p class="coupon-desc coupon-terms">Válido para uma utilização por cliente. Não cumulativo com outras ofertas.</p>
+                <code class="coupon-code" hidden>MADERO15</code>
+                <p class="coupon-feedback" aria-live="polite"></p>
+            </div>
+            <button class="coupon-btn" type="button" data-coupon-code="MADERO15" aria-expanded="false">
+                Ver código
+            </button>
+        </div>
+    </section>
+</div>
+
+
+
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- ========== TRILHO AUXILIAR (Apenas desktop largo) ========== -->
+        
+
+    </div>
+
+    <!-- ============================================================
+         MENU DE NAVEGAÇÃO INFERIOR (Apenas dispositivos móveis < 1024px)
+         ============================================================ -->
+    <nav class="app-bottom-nav" aria-label="Navegação principal">
+        <!-- Inicio -->
+        <a href="3-inicio-feed.html" class="nav-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10.5 12 3l9 7.5"></path>
+                <path d="M5 9.8V21h14V9.8"></path>
+            </svg>
+            <span class="nav-label">Início</span>
+        </a>
+        <!-- Lojas -->
+        <a href="6-Lojas-categorias.html" class="nav-item nav-item--active">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 9l1.5-5h15L21 9"></path>
+                <path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"></path>
+                <path d="M9 20v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"></path>
+                <path d="M3 9h18"></path>
+            </svg>
+            <span class="nav-label nav-label--active">Lojas</span>
+        </a>
+        <!-- Favoritos -->
+        <a href="9-favoritos.html" class="nav-item">
+            <svg class="nav-icon-lg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+            <span class="nav-label">Favoritos</span>
+        </a>
+        <!-- IA -->
+        
+        <!-- Perfil -->
+        <a href="11-perfil.html" class="nav-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round">
+                <circle cx="12" cy="9" r="3.4"></circle>
+                <path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"></path>
+            </svg>
+            <span class="nav-label">Perfil</span>
+        </a>
+    </nav>
+
+    <!-- Lógica em JavaScript Moderno (ES6+) -->
+    <script src="js/shared/nav-side.js"></script>
+    <script src="js/shared/follow-store.js"></script>
+    <script src="js/pages/store-page.js"></script>
+
+<!-- JS inline: feed (Ofertas/Novidades: Curtir / Salvar / Compartilhar) e Resgatar cupom (escopado, sem variáveis globais) -->
+    <script>
+        (function () {
+            var panels = document.querySelectorAll('.feed-panel');
+            if (!panels.length) return;
+
+            var LABELS = {
+                like: { off: 'Curtir', on: 'Curtido', key: 'liked' },
+                save: { off: 'Salvar', on: 'Salvo', key: 'saved' },
+                share: { off: 'Compartilhar', on: 'Compartilhado', key: 'shared' }
+            };
+
+            function showToast(toast, msg) {
+                if (!toast) return;
+                toast.textContent = msg;
+                toast.classList.add('is-visible');
+                clearTimeout(toast._t);
+                toast._t = setTimeout(function () { toast.classList.remove('is-visible'); }, 2200);
+            }
+
+            function render(btn, state) {
+                var cfg = LABELS[btn.dataset.postAction];
+                if (!cfg) return;
+                var active = state[cfg.key];
+                btn.classList.toggle('is-active', active);
+                btn.setAttribute('aria-pressed', String(active));
+                btn.querySelector('span').textContent = active ? cfg.on : cfg.off;
+            }
+
+            panels.forEach(function (panel) {
+            var toast = panel.querySelector('.store-feed-toast');
+            panel.querySelectorAll('.store-feed-post').forEach(function (post) {
+                var state = { liked: false, saved: false, shared: false };
+                var titleEl = post.querySelector('.store-feed-post-title');
+                var descEl = post.querySelector('.store-feed-description');
+                var title = (titleEl && titleEl.textContent.trim()) || document.title;
+                var text = (descEl && descEl.textContent.trim()) || '';
+
+                post.querySelectorAll('[data-post-action]').forEach(function (btn) {
+                    render(btn, state);
+
+                    btn.addEventListener('click', async function () {
+                        var action = btn.dataset.postAction;
+                        var cfg = LABELS[action];
+                        if (!cfg) return;
+
+                        if (action === 'like' || action === 'save') {
+                            state[cfg.key] = !state[cfg.key];
+                            render(btn, state);
+                            return;
+                        }
+
+                        // share
+                        btn.classList.remove('share-flash');
+                        void btn.offsetWidth;
+                        btn.classList.add('share-flash');
+
+                        if (state.shared) {
+                            state.shared = false;
+                            render(btn, state);
+                            return;
+                        }
+
+                        var url = window.location.href;
+
+                        if (navigator.share && window.location.protocol !== 'file:') {
+                            await navigator.share({ title: title, text: text, url: url }).catch(function () { });
+                            state.shared = true;
+                            render(btn, state);
+                            return;
+                        }
+
+                        try {
+                            await navigator.clipboard.writeText(url);
+                            showToast(toast, 'Link copiado.');
+                            state.shared = true;
+                            render(btn, state);
+                        } catch (e) {
+                            showToast(toast, 'Copie o endereço desta página para compartilhar.');
+                        }
+                    });
+                });
+            });
+            });
+        })();
+        // Cupons demonstrativos — página Madero
+        document.querySelectorAll('[data-panel="cupons"] [data-coupon-code]').forEach((button) => {
+            button.addEventListener('click', async () => {
+                const card = button.closest('.coupon-card');
+                const code = card.querySelector('.coupon-code');
+                const feedback = card.querySelector('.coupon-feedback');
+
+                if (code.hidden) {
+                    code.hidden = false;
+                    button.textContent = 'Copiar código';
+                    button.setAttribute('aria-expanded', 'true');
+                    feedback.textContent = 'Código disponível para utilização.';
+                    return;
+                }
+
+                try {
+                    await navigator.clipboard.writeText(button.dataset.couponCode);
+                    feedback.textContent = 'Código copiado!';
+                    button.textContent = 'Copiado';
+                } catch (error) {
+                    feedback.textContent = 'Selecione e copie o código exibido acima.';
+                    button.textContent = 'Copie acima';
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>

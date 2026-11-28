@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-nav-side="left">
+
+<head>
+    <meta charset="UTF-8">
+    <!-- Aplica o lado do menu antes da renderização (evita o "pulo" da sidebar) -->
+    <script>
+        try {
+            var s = localStorage.getItem('gruplace:navSide');
+            if (s === 'right' || s === 'left') {
+                document.documentElement.setAttribute('data-nav-side', s);
+            }
+        } catch (e) { }
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Gruplace - Home</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/shared/base.css">
+    <link rel="stylesheet" href="css/pages/feed.css">
+    <link rel="stylesheet" href="css/shared/bottom-nav.css">
+</head>
+
+<body>
+
+    <!-- ============================================================
+         SHELL PRINCIPAL RESPONSIVO
+         ============================================================ -->
+    <div class="app-shell">
+
+        <!-- ========== BARRA LATERAL (desktop) ========== -->
+        <aside class="app-sidebar" aria-label="Navegação principal">
+
+            <!-- Marca -->
+            <a href="index.html" class="sidebar-brand" aria-label="Voltar para o início">
+                <span class="brand-icon">gp</span>
+                <span class="brand-text">gruplace</span>
+            </a>
+
+            <!-- Navegação -->
+            <nav class="sidebar-nav">
+                <a href="3-inicio-feed.html" aria-current="page" class="nav-link nav-link-active">
+                    <svg class="nav-icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.8V21h14V9.8"></path></svg>
+                    Início
+                </a>
+                <a href="6-Lojas-categorias.html" class="nav-link">
+                    <svg class="nav-icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"></path><path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"></path><path d="M9 20v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"></path><path d="M3 9h18"></path></svg>
+                    Lojas
+                </a>
+                <a href="9-favoritos.html" class="nav-link">
+                    <svg class="nav-icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                    Favoritos
+                </a>
+                
+                <a href="10-IA-encontrei-para-mim.html" class="nav-link">
+                    <svg class="nav-icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10H12V2z"></path><path d="M12 12l2.1 12.1"></path><path d="M12 12l4.3-8.6"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    IA Concierge
+                </a>
+                <a href="11-perfil.html" class="nav-link">
+                    <svg class="nav-icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="3.4"></circle><path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"></path></svg>
+                    Perfil
+                </a>
+            </nav>
+
+            <!-- Rodapé da sidebar -->
+            <div class="sidebar-footer">
+            </div>
+        </aside>
+
+        <!-- ========== COLUNA PRINCIPAL ========== -->
+        <main class="app-main">
+
+            <!-- ---------- HEADER ---------- -->
+            <header class="main-header">
+                <div class="header-top">
+                    <div class="greeting-info">
+                        <h1 class="greeting-title">
+                            Olá, Giovanna <span class="greeting-emoji">👋</span>
+                        </h1>
+                        <p class="greeting-subtitle">Descubra o que combina com você.</p>
+                    </div>
+
+                    <div class="header-avatar">
+                        <img src="assets/img/capa/gi-avatar.jpeg" alt="Giovanna Fontanella" class="header-avatar-img">
+                    </div>
+                </div>
+
+                <div class="search-row">
+                    <div class="search-input-wrapper">
+                        <span class="search-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </span>
+                        <input type="text" placeholder="Buscar no Gruplace..." class="search-input">
+                    </div>
+
+                    <button class="filter-button" aria-label="Filtros de busca">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 6h16"></path>
+                            <path d="M7 12h10"></path>
+                            <path d="M10 18h4"></path>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- ---------- CONTEÚDO ---------- -->
+            <div class="main-content">
+
+                <!-- Destaques patrocinados -->
+                <section>
+                    <h2 class="section-heading">Destaques patrocinados</h2>
+                    <div class="sponsored-banner">
+                        <img src="https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?auto=format&amp;fit=crop&amp;w=960&amp;q=70"
+                            alt="Nova coleção chegou" loading="lazy" class="banner-image"
+                            style="width:100%;height:100%;object-fit:cover;display:block;">
+                        <div class="banner-overlay"></div>
+
+                        <span class="sponsored-badge">
+                            Patrocinado
+                        </span>
+
+                        <div class="banner-content">
+                            <h3 class="banner-title">ZARA</h3>
+                            <p class="banner-subtitle">Nova coleção</p>
+                            <a href="#" class="banner-link">
+                                Descubra agora &rarr;
+                            </a>
+                        </div>
+                        <div class="header-avatar">
+                            <img src="assets/img/capa/gi-avatar.jpeg" alt="Giovanna Fontanella"
+                                class="header-avatar-img">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Abas de filtro -->
+                <div class="filter-tabs no-scrollbar">
+                    <button class="tab-button tab-button-active">Para você</button>
+                    <button class="tab-button">Novidades</button>
+                    <button class="tab-button">Ofertas</button>
+                    <button class="tab-button">Cupons</button>
+                    <button class="tab-button tab-button-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 6h16"></path>
+                            <path d="M7 12h10"></path>
+                            <path d="M10 18h4"></path>
+                        </svg>
+                        Filtros
+                    </button>
+                </div>
+
+                <!-- Grid de produtos: 2 col (mobile) → 3 col (desktop) -->
+                <div class="product-grid">
+
+                    <!-- Card 1: Nike -->
+                    <article class="product-card">
+                        <button class="favorite-button" aria-label="Favoritar">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="favorite-icon favorite-icon-empty"
+                                viewBox="0 0 24 24">
+                                <path
+                                    d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                            </svg>
+                        </button>
+
+                        <div>
+                            <div class="product-image-wrapper">
+                                <img src="assets/img/esportes/Img-tenis.avif" alt="Tênis Air Force 1" loading="lazy"
+                                    class="product-image">
+                                <span class="product-promo-tag">PROMOÇÃO</span>
+
+                            </div>
+
+                            <div class="product-header-row">
+                                <span class="product-brand truncate-text">Nike</span>
+                                <button class="follow-button">
+                                    + Seguir
+                                </button>
+                            </div>
+
+                            <h4 class="product-title">Tênis Air Force 1</h4>
+
+                            <p class="product-card-desc">Clássico de cano baixo com amortecimento Air para o dia a dia.
+                            </p>
+
+                            <div class="product-price-wrapper">
+                                <span class="product-price">R$ 799,90</span>
+                                <s class="product-price-old">R$ 999,88</s>
+                                <span class="product-discount">20% OFF</span>
+                            </div>
+
+                            <span class="product-badge">Novo lançamento</span>
+                        </div>
+
+                        <a class="view-store-button" href="7-pagina-da-loja-nike.html#ofertas">
+                            Ver na loja
+                            <svg class="store-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M7 17 17 7"></path>
+                                <path d="M7 7h10v10"></path>
+                            </svg>
+                        </a>
+                    </article>
+
+                    <!-- Card 2: Sephora -->
+                    <article class="product-card">
+                        <button class="favorite-button" aria-label="Favoritar">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="favorite-icon favorite-icon-empty"
+                                viewBox="0 0 24 24">
+                                <path
+                                    d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                            </svg>
+                        </button>
+
+                        <div>
+                            <div class="product-image-wrapper">
+                                <img src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=400&auto=format&fit=crop&q=60"
+                                    alt="Kit skincare" loading="lazy" class="product-image">
+                                <span class="product-promo-tag">PROMOÇÃO</span>
+                            </div>
+
+                            <div class="product-header-row">
+                                <span class="product-brand truncate-text">Sephora</span>
+                                <button class="follow-button">
+                                    + Seguir
+                                </button>
+                            </div>
+
+                            <h4 class="product-title">Kit skincare</h4>
+
+                            <p class="product-card-desc">Seleção de itens para a rotina diária de cuidados com a pele.
+                            </p>
+
+                            <div class="product-price-wrapper">
+                                <span class="product-price">R$ 249,90</span>
+                                <s class="product-price-old">R$ 294,00</s>
+                                <span class="product-discount">15% OFF</span>
+                            </div>
+                        </div>
+
+                        <a class="view-store-button view-store-button-spaced"
+                            href="7-pagina-da-loja-sephora.html#ofertas">
+                            Ver na loja
+                            <svg class="store-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M7 17 17 7"></path>
+                                <path d="M7 7h10v10"></path>
+                            </svg>
+                        </a>
+                    </article>
+
+                    <!-- Card 3: Zara — mesma estrutura do card de promoção da loja (.store-feed-post · ofertas-post-promo) -->
+
+                    <!-- Card 4: Adidas -->
+                    <article class="product-card">
+                        <button class="favorite-button" aria-label="Favoritar">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="favorite-icon favorite-icon-empty"
+                                viewBox="0 0 24 24">
+                                <path
+                                    d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                            </svg>
+                        </button>
+
+                        <div>
+                            <div class="product-image-wrapper">
+                                <img src="https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=400&auto=format&fit=crop&q=60"
+                                    alt="Tênis esportivo" loading="lazy" class="product-image">
+                                <span class="product-promo-tag">PROMOÇÃO</span>
+                            </div>
+
+                            <div class="product-header-row">
+                                <span class="product-brand truncate-text">Adidas</span>
+                                <button class="follow-button">
+                                    + Seguir
+                                </button>
+                            </div>
+
+                            <h4 class="product-title">Ultraboost Light</h4>
+
+                            <p class="product-card-desc">Tênis de corrida leve com amortecimento Boost.</p>
+
+                            <div class="product-price-wrapper">
+                                <span class="product-price">R$ 899,90</span>
+                                <s class="product-price-old">R$ 1.199,87</s>
+                                <span class="product-discount">25% OFF</span>
+                            </div>
+                        </div>
+
+                        <a class="view-store-button view-store-button-spaced"
+                            href="7-pagina-da-loja-adidas.html#ofertas">
+                            Ver na loja
+                            <svg class="store-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M7 17 17 7"></path>
+                                <path d="M7 7h10v10"></path>
+                            </svg>
+                        </a>
+                    </article>
+
+                    <!-- Card 5: Renner -->
+                    <article class="product-card">
+                        <button class="favorite-button" aria-label="Favoritar">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="favorite-icon favorite-icon-empty"
+                                viewBox="0 0 24 24">
+                                <path
+                                    d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                            </svg>
+                        </button>
+
+                        <div>
+                            <div class="product-image-wrapper">
+                                <img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=400&auto=format&fit=crop&q=60"
+                                    alt="Camiseta básica" loading="lazy" class="product-image">
+                                <span class="product-promo-tag">PROMOÇÃO</span>
+                            </div>
+
+                            <div class="product-header-row">
+                                <span class="product-brand truncate-text">Renner</span>
+                                <button class="follow-button">
+                                    + Seguir
+                                </button>
+                            </div>
+
+                            <h4 class="product-title">Camiseta algodão pima</h4>
+
+                            <p class="product-card-desc">Camiseta básica em algodão pima, macia e confortável.</p>
+
+                            <div class="product-price-wrapper">
+                                <span class="product-price">R$ 89,90</span>
+                                <s class="product-price-old">R$ 128,43</s>
+                                <span class="product-discount">30% OFF</span>
+                            </div>
+                        </div>
+
+                        <a class="view-store-button view-store-button-spaced"
+                            href="7-pagina-da-loja-renner.html#ofertas">
+                            Ver na loja
+                            <svg class="store-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M7 17 17 7"></path>
+                                <path d="M7 7h10v10"></path>
+                            </svg>
+                        </a>
+                    </article>
+
+                    <!-- Card 6: Natura -->
+                    <article class="product-card">
+                        <button class="favorite-button" aria-label="Favoritar">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="favorite-icon favorite-icon-empty"
+                                viewBox="0 0 24 24">
+                                <path
+                                    d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                            </svg>
+                        </button>
+
+                        <div>
+                            <div class="product-image-wrapper">
+                                <img src="https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=400&auto=format&fit=crop&q=60"
+                                    alt="Perfume" loading="lazy" class="product-image">
+                                <span class="product-promo-tag">PROMOÇÃO</span>
+                            </div>
+
+                            <div class="product-header-row">
+                                <span class="product-brand truncate-text">Natura</span>
+                                <button class="follow-button">
+                                    + Seguir
+                                </button>
+                            </div>
+
+                            <h4 class="product-title">Perfume Essencial</h4>
+
+                            <p class="product-card-desc">Fragrância da linha Essencial para usar no dia a dia.</p>
+
+                            <div class="product-price-wrapper">
+                                <span class="product-price">R$ 179,90</span>
+                                <s class="product-price-old">R$ 204,43</s>
+                                <span class="product-discount">12% OFF</span>
+                            </div>
+                        </div>
+
+                        <a class="view-store-button view-store-button-spaced"
+                            href="7-pagina-da-loja-natura.html#ofertas">
+                            Ver na loja
+                            <svg class="store-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M7 17 17 7"></path>
+                                <path d="M7 7h10v10"></path>
+                            </svg>
+                        </a>
+                    </article>
+
+                </div>
+
+                <style>
+                    /* Banner patrocinado — sem nenhum escurecimento: imagem com luminosidade e cores originais.
+                       O div .banner-overlay continua no HTML, mas não pinta nada; filtros, opacidade e
+                       mesclagem na imagem e no contêiner são neutralizados. */
+                    .sponsored-banner .banner-overlay,
+                    .sponsored-banner .banner-overlay::before,
+                    .sponsored-banner .banner-overlay::after,
+                    .sponsored-banner::before,
+                    .sponsored-banner::after {
+                        background: none !important;
+                        background-color: transparent !important;
+                        background-image: none !important;
+                        backdrop-filter: none !important;
+                        filter: none !important;
+                        opacity: 0 !important;
+                        mix-blend-mode: normal !important;
+                    }
+
+                    .sponsored-banner,
+                    .sponsored-banner .banner-image {
+                        filter: none !important;
+                        opacity: 1 !important;
+                        mix-blend-mode: normal !important;
+                    }
+
+                    /* Banner patrocinado — sem borda nem linha de separação na base: transição contínua com o conteúdo abaixo. */
+                    .sponsored-banner,
+                    .sponsored-banner .banner-image,
+                    .sponsored-banner .banner-content,
+                    section:has(> .sponsored-banner),
+                    section:has(> .sponsored-banner)+.filter-tabs {
+                        border-bottom: 0 !important;
+                        box-shadow: none !important;
+                    }
+
+                    section:has(> .sponsored-banner)+.filter-tabs {
+                        border-top: 0 !important;
+                    }
+
+                    /* Cards de produto do feed — visual editorial, limpo e leve (referência: card de detalhes do produto).
+                       Tinta quase preta, cinzas suaves, linhas finas, rótulos em caixa-alta com espaçamento largo,
+                       preço em destaque e CTA sólido. Todo seletor começa em .product-grid, sem afetar Ofertas, rail,
+                       sidebar ou header. Alinhamento: mesma largura (célula do grid), mesma altura por linha, mesmos
+                       recuos laterais (--pg-pad, que acompanha a largura do card) e preço + botão ancorados no rodapé. */
+                    .product-grid {
+                        --pg-line: #ececec;
+                        --pg-muted: #777777;
+                        --pg-text: #171717;
+                        --pg-hover: #f5f5f5;
+                        --pg-focus: #0a66ff;
+                        --pg-pad: clamp(12px, 5.5cqw, 16px);
+                        --pg-shadow: 0 1px 2px rgba(23, 23, 23, .03), 0 10px 28px rgba(23, 23, 23, .045);
+                    }
+
+                    .product-grid .product-card,
+                    .product-grid .product-card *,
+                    .product-grid .product-card *::before,
+                    .product-grid .product-card *::after {
+                        box-sizing: border-box;
+                    }
+
+                    /* Card: ocupa a célula do grid e estica até a altura da linha */
+                    .product-grid .product-card {
+                        position: relative;
+                        display: flex;
+                        flex-direction: column;
+                        width: 100%;
+                        min-width: 0;
+                        max-width: none;
+                        padding: 0;
+                        overflow: hidden;
+                        container-type: inline-size;
+                        border: 1px solid var(--pg-line);
+                        border-radius: 14px;
+                        background: #fff;
+                        box-shadow: var(--pg-shadow);
+                        color: var(--pg-text);
+                        font-family: 'Inter', sans-serif;
+                        transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+                    }
+
+                    .product-grid .product-card:hover {
+                        transform: translateY(-2px);
+                        border-color: #e0e0e0;
+                        box-shadow: 0 1px 2px rgba(23, 23, 23, .04), 0 16px 36px rgba(23, 23, 23, .075);
+                    }
+
+                    /* Corpo: cresce para empurrar preço e botão ao rodapé. O card da Zara tem wrappers extras
+                       (.product-post-content / .product-post-actions) que se dissolvem para a estrutura ser igual à dos demais. */
+                    .product-grid .product-card>div {
+                        flex: 1 1 auto;
+                        display: flex;
+                        flex-direction: column;
+                        min-width: 0;
+                        padding-bottom: 0;
+                    }
+
+                    .product-grid .product-card>div>* {
+                        flex: 0 0 auto;
+                    }
+
+                    .product-grid .product-card .product-post-content,
+                    .product-grid .product-card .product-post-actions {
+                        display: contents;
+                    }
+
+                    /* Imagem + selo de promoção */
+                    .product-grid .product-card .product-image-wrapper {
+                        position: relative;
+                        height: auto;
+                        margin: 0;
+                        padding: 0;
+                        aspect-ratio: 1 / 1;
+                        overflow: hidden;
+                        border-radius: 0;
+                        background: #eeeae6;
+                    }
+
+                    .product-grid .product-card .product-image {
+                        display: block;
+                        width: 100%;
+                        height: 100%;
+                        object-fit: cover;
+                        transition: transform .6s cubic-bezier(.2, .7, .2, 1);
+                    }
+
+                    .product-grid .product-card:hover .product-image {
+                        transform: scale(1.03);
+                    }
+
+                    .product-grid .product-card .product-promo-tag {
+                        position: absolute;
+                        top: 10px;
+                        left: 10px;
+                        z-index: 1;
+                        display: inline-flex;
+                        align-items: center;
+                        min-height: 24px;
+                        padding: 0 10px;
+                        border: 0;
+                        border-radius: 50px;
+                        background: rgba(255, 255, 255, .94);
+                        color: var(--pg-text);
+                        font-size: 9px;
+                        font-weight: 700;
+                        letter-spacing: .14em;
+                        box-shadow: none;
+                    }
+
+                    /* Favoritar — posição e ícone originais, acabamento no padrão da tag */
+                    .product-grid .product-card .favorite-button {
+                        z-index: 2;
+                        display: grid;
+                        place-items: center;
+                        width: 32px;
+                        height: 32px;
+                        padding: 0;
+                        border: 1px solid rgba(255, 255, 255, .65);
+                        border-radius: 50%;
+                        box-shadow: 0 3px 10px rgba(17, 17, 17, .08);
+                        cursor: pointer;
+                    }
+
+                    .product-grid .product-card .favorite-button:not(.is-active):not(.active):not(.favorited):not(.is-favorite):not([aria-pressed="true"]) {
+                        background: rgba(255, 255, 255, .92);
+                    }
+
+                    .product-grid .product-card .favorite-icon {
+                        width: 16px;
+                        height: 16px;
+                    }
+
+                    /* Selo PROMOÇÃO (esquerda) e favorito (direita) na mesma linha sobre a imagem:
+                       selo em top:10px com 24px de altura -> centro a 22px; botão de 32px em top:6px tem o mesmo centro. */
+                    .product-grid .product-card .favorite-button {
+                        position: absolute;
+                        top: 6px;
+                        right: 10px;
+                        bottom: auto;
+                        left: auto;
+                        margin: 0;
+                    }
+
+                    /* Favoritar — desmarcado: contorno preto e fundo branco */
+                    .product-grid .product-card .favorite-button {
+                        background: #fff;
+                    }
+
+                    .product-grid .product-card .favorite-button .favorite-icon,
+                    .product-grid .product-card .favorite-button .favorite-icon path {
+                        fill: #fff;
+                        stroke: #000;
+                        stroke-width: 2;
+                        stroke-linejoin: round;
+                    }
+
+                    /* Favoritar — selecionado: preenchimento preto */
+                    .product-grid .product-card .favorite-button.is-active,
+                    .product-grid .product-card .favorite-button.active,
+                    .product-grid .product-card .favorite-button.favorited,
+                    .product-grid .product-card .favorite-button.is-favorite,
+                    .product-grid .product-card .favorite-button[aria-pressed="true"] {
+                        background: #fff;
+                    }
+
+                    .product-grid .product-card .favorite-button.is-active .favorite-icon,
+                    .product-grid .product-card .favorite-button.active .favorite-icon,
+                    .product-grid .product-card .favorite-button.favorited .favorite-icon,
+                    .product-grid .product-card .favorite-button.is-favorite .favorite-icon,
+                    .product-grid .product-card .favorite-button[aria-pressed="true"] .favorite-icon,
+                    .product-grid .product-card .favorite-button.is-active .favorite-icon path,
+                    .product-grid .product-card .favorite-button.active .favorite-icon path,
+                    .product-grid .product-card .favorite-button.favorited .favorite-icon path,
+                    .product-grid .product-card .favorite-button.is-favorite .favorite-icon path,
+                    .product-grid .product-card .favorite-button[aria-pressed="true"] .favorite-icon path {
+                        fill: #000;
+                        stroke: #000;
+                    }
+
+                    /* Loja + Seguir */
+                    .product-grid .product-card .product-header-row {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        gap: 8px;
+                        min-height: 44px;
+                        margin: 0;
+                        padding: var(--pg-pad) var(--pg-pad) 0;
+                    }
+
+                    .product-grid .product-card .product-brand {
+                        flex: 1 1 auto;
+                        min-width: 0;
+                        margin: 0;
+                        color: var(--pg-text);
+                        font-size: 10px;
+                        font-weight: 700;
+                        letter-spacing: .12em;
+                        text-transform: uppercase;
+                    }
+
+                    .product-grid .product-card .follow-button {
+                        flex: 0 0 auto;
+                        display: inline-flex;
+                        align-items: center;
+                        min-height: 28px;
+                        padding: 0 11px;
+                        border-radius: 50px;
+                        font-size: 10px;
+                        font-weight: 600;
+                        letter-spacing: .01em;
+                        white-space: nowrap;
+                        cursor: pointer;
+                        transition: background .18s ease, color .18s ease;
+                    }
+
+                    .product-grid .product-card .follow-button:not(.is-following):not(.following):not(.is-active):not(.active):not([aria-pressed="true"]) {
+                        border: 1px solid var(--pg-text);
+                        background: #fff;
+                        color: var(--pg-text);
+                    }
+
+                    .product-grid .product-card .follow-button:not(.is-following):not(.following):not(.is-active):not(.active):not([aria-pressed="true"]):hover {
+                        background: var(--pg-hover);
+                        color: var(--pg-text);
+                    }
+
+                    /* Nome e descrição: sempre reservam 2 linhas, para o que vem abaixo ficar na mesma posição */
+                    .product-grid .product-card .product-title,
+                    .product-grid .product-card .product-card-desc {
+                        display: -webkit-box;
+                        -webkit-line-clamp: 2;
+                        -webkit-box-orient: vertical;
+                        overflow: hidden;
+                        padding: 0;
+                    }
+
+                    .product-grid .product-card .product-title {
+                        margin: 4px var(--pg-pad) 0;
+                        min-height: calc(1 * 1.3em);
+                        color: var(--pg-text);
+                        font-size: 14px;
+                        font-weight: 500;
+                        line-height: 1.3;
+                        letter-spacing: -.02em;
+                    }
+
+                    .product-grid .product-card .product-card-desc {
+                        margin: 3px var(--pg-pad) 0;
+                        min-height: calc(2 * 1.5em);
+                        color: var(--pg-muted);
+                        font-size: 11px;
+                        line-height: 1.5;
+                    }
+
+                    /* Selo (ex.: "Novo lançamento"): fica entre a descrição e o preço, sem deslocar o preço */
+                    .product-grid .product-card .product-badge {
+                        order: 1;
+                        align-self: flex-start;
+                        display: inline-flex;
+                        align-items: center;
+                        min-height: 22px;
+                        margin: 10px var(--pg-pad) 0;
+                        padding: 0 8px;
+                        border: 1px solid #ededed;
+                        border-radius: 2px;
+                        background: #fafafa;
+                        color: #555;
+                        font-size: 9px;
+                        font-weight: 700;
+                        letter-spacing: .1em;
+                        text-transform: uppercase;
+                    }
+
+                    /* Preço: linha 1 = preço atual em destaque + desconto; linha 2 = preço original riscado.
+                       Ancorado no rodapé do corpo. A fonte acompanha a largura do card para a linha 1 não quebrar. */
+                    .product-grid .product-card .product-price-wrapper {
+                        order: 2;
+                        display: flex;
+                        align-items: center;
+                        flex-wrap: wrap;
+                        gap: 2px 8px;
+                        margin: auto var(--pg-pad) 0;
+                        padding: 14px 0 0;
+                        border: 0;
+                        background: none;
+                        color: var(--pg-text);
+                        line-height: 1.2;
+                    }
+
+                    .product-grid .product-card .product-price-wrapper::after {
+                        content: '';
+                        order: 2;
+                        flex: 0 0 100%;
+                        height: 0;
+                    }
+
+                    .product-grid .product-card .product-post-price {
+                        display: contents;
+                    }
+
+                    .product-grid .product-card .product-price {
+                        order: 0;
+                        color: var(--pg-text);
+                        font-size: clamp(15px, 8cqw, 20px);
+                        font-weight: 600;
+                        letter-spacing: -.03em;
+                        line-height: 1.2;
+                        white-space: nowrap;
+                    }
+
+                    .product-grid .product-card .product-discount {
+                        order: 1;
+                        display: inline-flex;
+                        align-items: center;
+                        min-height: 20px;
+                        margin: 0;
+                        padding: 0 7px;
+                        border: 0;
+                        border-radius: 2px;
+                        background: var(--pg-text);
+                        color: #fff;
+                        font-size: 9px;
+                        font-weight: 700;
+                        letter-spacing: .04em;
+                        white-space: nowrap;
+                    }
+
+                    .product-grid .product-card .product-price-old {
+                        order: 3;
+                        color: #929292;
+                        font-size: 11px;
+                        font-weight: 400;
+                        line-height: 1.3;
+                        text-decoration: line-through;
+                        white-space: nowrap;
+                    }
+
+                    /* Ver na loja — CTA sólido, mesma barra em todos os cards */
+                    .product-grid .product-card .view-store-button,
+                    .product-grid .product-card .view-store-button.view-store-button-spaced {
+                        order: 3;
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 8px;
+                        align-self: stretch;
+                        width: auto;
+                        min-height: 40px;
+                        margin: 14px var(--pg-pad) var(--pg-pad);
+                        padding: 0 12px;
+                        border: 1px solid #e8e8e8;
+                        border-radius: 3px;
+                        background: #f4f5f7;
+                        color: #171717;
+                        font: inherit;
+                        font-size: 11px;
+                        font-weight: 600;
+                        letter-spacing: .03em;
+                        text-decoration: none;
+                        cursor: pointer;
+                        transition: background .2s ease, transform .2s ease;
+                    }
+
+                    .product-grid .product-card .view-store-button:hover {
+                        background: #eceef1;
+                        border-color: #dedede;
+                        color: #171717;
+                        transform: translateY(-1px);
+                    }
+
+                    .product-grid .product-card .view-store-button:active {
+                        transform: translateY(0);
+                    }
+
+                    /* Cards estreitos (grid de 2 colunas no celular): compacta sem perder hierarquia */
+                    @container (max-width: 200px) {
+                        .product-grid .product-card .product-brand {
+                            letter-spacing: .06em;
+                        }
+
+                        .product-grid .product-card .follow-button {
+                            padding: 0 8px;
+                        }
+
+                        .product-grid .product-card .product-title {
+                            font-size: 13px;
+                        }
+
+                        .product-grid .product-card .view-store-button,
+                        .product-grid .product-card .view-store-button.view-store-button-spaced {
+                            min-height: 38px;
+                            font-size: 10.5px;
+                        }
+                    }
+
+                    /* Foco visível */
+                    .product-grid .product-card .favorite-button:focus-visible,
+                    .product-grid .product-card .follow-button:focus-visible,
+                    .product-grid .product-card .view-store-button:focus-visible {
+                        outline: 2px solid var(--pg-focus);
+                        outline-offset: -2px;
+                    }
+
+                    @media (prefers-reduced-motion: reduce) {
+
+                        .product-grid .product-card,
+                        .product-grid .product-card .product-image {
+                            transition: none;
+                        }
+
+                        .product-grid .product-card:hover,
+                        .product-grid .product-card:hover .product-image {
+                            transform: none;
+                        }
+                    }
+
+                    /* Botão Ver na loja — padrão de 9-favoritos.html */
+                    .product-grid .product-card .view-store-button {
+                        gap: 8px;
+                    }
+
+                    .product-grid .product-card .view-store-button .store-link-icon {
+                        width: 12px;
+                        height: 12px;
+                        flex: 0 0 12px;
+                    }
+                </style>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- ============================================================
+         MENU INFERIOR (apenas < 1024px)
+         ============================================================ -->
+    <nav class="app-bottom-nav" aria-label="Navegação principal">
+        <a href="3-inicio-feed.html" aria-current="page" class="bottom-nav-link bottom-nav-link-active">
+            <svg class="nav-icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.8V21h14V9.8"></path></svg>
+            <span class="bottom-nav-label">Início</span>
+        </a>
+        <a href="6-Lojas-categorias.html" class="bottom-nav-link">
+            <svg class="nav-icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"></path><path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"></path><path d="M9 20v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"></path><path d="M3 9h18"></path></svg>
+            <span class="bottom-nav-label">Lojas</span>
+        </a>
+        <a href="9-favoritos.html" class="bottom-nav-link">
+            <svg class="nav-icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+            <span class="bottom-nav-label">Favoritos</span>
+        </a>
+        
+        
+        <a href="10-IA-encontrei-para-mim.html" class="bottom-nav-link">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 2a10 10 0 1 0 10 10H12V2z"></path>
+    <path d="M12 12l2.1 12.1"></path>
+    <path d="M12 12l4.3-8.6"></path>
+    <circle cx="12" cy="12" r="3"></circle>
+</svg>
+            <span class="bottom-nav-label">IA Concierge</span>
+        </a>
+<a href="11-perfil.html" class="bottom-nav-link">
+            <svg class="nav-icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="3.4"></circle><path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"></path></svg>
+            <span class="bottom-nav-label">Perfil</span>
+        </a>
+    </nav>
+
+    <script src="js/shared/nav-side.js"></script>
+    <script src="js/shared/favorites-store.js"></script>
+    <script src="js/shared/follow-store.js"></script>
+    <script src="js/pages/feed.js"></script>
+    <script src="js/pages/feed-novidades-zara.js"></script>
+
+    <!-- Impede recarregamento da página atual -->
+    <script>
+        document.addEventListener('click', function (event) {
+            const link = event.target.closest(
+                '.nav-link[aria-current="page"], .bottom-nav-link[aria-current="page"]'
+            );
+
+            if (!link) return;
+
+            const destino = new URL(link.href, window.location.href);
+
+            if (destino.pathname === window.location.pathname) {
+                event.preventDefault();
+            }
+        });
+    </script>
+
+</body>
+
+</html>

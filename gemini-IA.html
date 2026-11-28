@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-nav-side="left">
+
+<head>
+    <meta charset="UTF-8">
+    <!-- Aplica o lado do menu antes da renderização (evita o "pulo" da sidebar) -->
+    <script>
+        try {
+            var s = localStorage.getItem('gruplace:navSide');
+            if (s === 'right' || s === 'left') {
+                document.documentElement.setAttribute('data-nav-side', s);
+            }
+        } catch (e) {}
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Perfil - Giovanna Fontanella</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/shared/base.css">
+    <link rel="stylesheet" href="css/pages/profile.css">
+    <link rel="stylesheet" href="css/shared/bottom-nav.css">
+
+    <!-- Estilos isolados da Notificação IA Concierge – Mapa Indoor -->
+    <style>
+        .ia-concierge-notice {
+            position: relative !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 14px !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+            padding: 14px 16px !important;
+            margin: 4px 0 !important;
+            border-radius: 16px !important;
+            background: linear-gradient(135deg, #ffffff 0%, #f5f7ff 100%) !important;
+            border: 1.5px solid #c7d2fe !important;
+            box-shadow: 0 4px 14px -4px rgba(79, 70, 229, 0.14) !important;
+            text-decoration: none !important;
+            color: #0f172a !important;
+            cursor: pointer !important;
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease !important;
+        }
+
+        .ia-concierge-notice:hover {
+            transform: translateY(-1px) !important;
+            border-color: #6366f1 !important;
+            box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.22) !important;
+        }
+
+        .ia-notice-left {
+            display: flex !important;
+            align-items: flex-start !important;
+            gap: 12px !important;
+            min-width: 0 !important;
+        }
+
+        .ia-notice-icon {
+            width: 42px !important;
+            height: 42px !important;
+            border-radius: 12px !important;
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 55%, #3b82f6 100%) !important;
+            color: #ffffff !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            flex-shrink: 0 !important;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25) !important;
+            margin-top: 2px !important;
+        }
+
+        .ia-notice-body {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 4px !important;
+            min-width: 0 !important;
+        }
+
+        .ia-notice-header {
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            flex-wrap: wrap !important;
+        }
+
+        .ia-notice-badge {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 4px !important;
+            padding: 2px 8px !important;
+            border-radius: 9999px !important;
+            background: #eef2ff !important;
+            color: #4f46e5 !important;
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.02em !important;
+            border: 1px solid rgba(99, 102, 241, 0.22) !important;
+        }
+
+        .ia-notice-title {
+            font-size: 14px !important;
+            font-weight: 700 !important;
+            color: #0f172a !important;
+            letter-spacing: -0.015em !important;
+        }
+
+        .ia-notice-desc {
+            font-size: 12.5px !important;
+            line-height: 1.45 !important;
+            color: #475569 !important;
+            margin: 0 !important;
+        }
+
+        .ia-notice-cta {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 4px !important;
+            margin-top: 2px !important;
+            font-size: 12.5px !important;
+            font-weight: 600 !important;
+            color: #4f46e5 !important;
+        }
+
+        .ia-concierge-notice:hover .ia-notice-cta {
+            text-decoration: underline !important;
+        }
+
+        .ia-notice-actions {
+            display: flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+            flex-shrink: 0 !important;
+        }
+
+        .ia-notice-arrow {
+            width: 32px !important;
+            height: 32px !important;
+            border-radius: 10px !important;
+            background: #eef2ff !important;
+            color: #4f46e5 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            transition: background 0.18s ease, color 0.18s ease !important;
+        }
+
+        .ia-concierge-notice:hover .ia-notice-arrow {
+            background: #4f46e5 !important;
+            color: #ffffff !important;
+        }
+
+        .ia-notice-close {
+            width: 26px !important;
+            height: 26px !important;
+            border-radius: 50% !important;
+            border: none !important;
+            background: transparent !important;
+            color: #94a3b8 !important;
+            font-size: 13px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            cursor: pointer !important;
+            transition: background 0.15s ease, color 0.15s ease !important;
+        }
+
+        .ia-notice-close:hover {
+            background: #e2e8f0 !important;
+            color: #0f172a !important;
+        }
+
+        @media (max-width: 480px) {
+            .ia-concierge-notice {
+                padding: 13px 14px !important;
+            }
+            .ia-notice-arrow {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ============================================================
+         SHELL PRINCIPAL RESPONSIVO
+         ============================================================ -->
+    <div class="app-shell">
+
+        <!-- ========== BARRA LATERAL (desktop) ========== -->
+        <aside class="app-sidebar" aria-label="Navegação principal">
+
+            <!-- Marca -->
+            <a href="index.html" class="sidebar-brand" aria-label="Voltar para o início">
+                <span class="sidebar-brand-logo">gp</span>
+                <span class="sidebar-brand-name">gruplace</span>
+            </a>
+
+            <!-- Navegação -->
+            <nav class="sidebar-nav">
+                <a href="3-inicio-feed.html" class="sidebar-nav-link">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round" class="sidebar-nav-icon">
+                        <path d="M3 10.5 12 3l9 7.5"></path>
+                        <path d="M5 9.8V21h14V9.8"></path>
+                    </svg>
+                    Início
+                </a>
+                <a href="6-Lojas-categorias.html" class="sidebar-nav-link">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="sidebar-nav-icon">
+                        <path d="M3 9l1.5-5h15L21 9"></path>
+                        <path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"></path>
+                        <path d="M9 20v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"></path>
+                        <path d="M3 9h18"></path>
+                    </svg>
+                    Lojas
+                </a>
+                <a href="9-favoritos.html" class="sidebar-nav-link">
+                    <svg class="sidebar-nav-icon" fill="none" stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                    Favoritos
+                </a>
+                
+                <a href="10-IA-encontrei-para-mim.html" class="sidebar-nav-link">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round" class="sidebar-nav-icon">
+                        <path d="M12 2a10 10 0 1 0 10 10H12V2z"></path>
+                        <path d="M12 12l2.1 12.1"></path>
+                        <path d="M12 12l4.3-8.6"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    IA Concierge
+                </a>
+                <a href="11-perfil.html" class="sidebar-nav-link sidebar-nav-link--active" onclick="event.preventDefault()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" class="sidebar-nav-icon">
+                        <circle cx="12" cy="9" r="3.4"></circle>
+                        <path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"></path>
+                    </svg>
+                    Perfil
+                </a>
+            </nav>
+
+            <!-- Rodapé da sidebar (alternar posição) -->
+            <div class="sidebar-footer">
+                
+            </div>
+        </aside>
+
+        <!-- ========== COLUNA PRINCIPAL (Perfil) ========== -->
+        <main class="app-main">
+
+            <!-- CONTEÚDO PRINCIPAL DO PERFIL -->
+            <div class="profile-content">
+
+                <!-- CABEÇALHO DO PERFIL: Foto, Nome e E-mail -->
+                <section class="profile-header">
+                    <div class="profile-avatar">
+                        <img src="assets/img/capa/gi-avatar.jpeg"
+                            alt="Giovanna Fontanella" class="profile-avatar-img">
+                    </div>
+                    <div>
+                        <h1 class="profile-name">Giovanna Fontanella</h1>
+                        <p class="profile-email">giovanna@email.com</p>
+                    </div>
+                </section>
+
+                <!-- ESTATÍSTICAS (Lojas que sigo, Favoritos, Interesses) -->
+                <section class="profile-stats">
+                    <div class="profile-stat-item">
+                        <span class="profile-stat-value">12</span>
+                        <span class="profile-stat-label">Lojas que sigo</span>
+                    </div>
+                    <div class="profile-stat-item profile-stat-item--bordered">
+                        <span class="profile-stat-value">0</span>
+                        <span class="profile-stat-label">Favoritos</span>
+                    </div>
+                    <div class="profile-stat-item">
+                        <span class="profile-stat-value">0</span>
+                        <span class="profile-stat-label">Interesses</span>
+                    </div>
+                </section>
+
+                <!-- NOTIFICAÇÃO VISUAL: APRESENTAÇÃO DO IA CONCIERGE – MAPA INDOOR -->
+                <a href="gruplace_ia_concierge_mapa_indoor.html"
+                   id="ia-concierge-notice"
+                   class="ia-concierge-notice"
+                   aria-label="Conhecer o recurso IA Concierge – Mapa Indoor">
+                    <div class="ia-notice-left">
+                        <div class="ia-notice-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/>
+                            </svg>
+                        </div>
+                        <div class="ia-notice-body">
+                            <div class="ia-notice-header">
+                                <span class="ia-notice-badge">Novo recurso</span>
+                                <span class="ia-notice-title">IA Concierge – Mapa Indoor</span>
+                            </div>
+                            <p class="ia-notice-desc">
+                                Descreva o que você procura e veja a rota exata até a loja e as melhores ofertas dentro do shopping.
+                            </p>
+                            <span class="ia-notice-cta">Experimentar agora →</span>
+                        </div>
+                    </div>
+
+                    <div class="ia-notice-actions">
+                        <span class="ia-notice-arrow" aria-hidden="true">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                            </svg>
+                        </span>
+                        <button type="button"
+                                id="close-ia-notice"
+                                class="ia-notice-close"
+                                title="Dispensar aviso"
+                                aria-label="Dispensar aviso">✕</button>
+                    </div>
+                </a>
+
+                <!-- SEÇÃO: LOJAS QUE VOCÊ SEGUE -->
+                <section>
+                    <div class="profile-section-header">
+                        <h2 class="profile-section-title">Lojas que você segue</h2>
+                        <button id="view-all-stores" class="profile-section-action">
+                            Ver todas →
+                        </button>
+                    </div>
+                    <!-- Carrossel Horizontal de Lojas -->
+                    <div class="store-carousel no-scrollbar">
+                        <!-- ZARA -->
+                        <div class="store-carousel-item">
+                            <div class="store-logo store-logo--dark store-logo--zara">
+                                ZARA
+                            </div>
+                            <span class="store-carousel-label">ZARA</span>
+                        </div>
+                        <!-- Nike -->
+                        <div class="store-carousel-item">
+                            <div class="store-logo store-logo--light store-logo--nike">
+                                <img src="assets/img/marcas/logo-nike.svg" alt="Nike" class="store-logo-icon">
+                            </div>
+                            <span class="store-carousel-label">Nike</span>
+                        </div>
+                        <!-- Sephora -->
+                        <div class="store-carousel-item">
+                            <div class="store-logo store-logo--dark store-logo--sephora">
+                                S
+                            </div>
+                            <span class="store-carousel-label">Sephora</span>
+                        </div>
+                        <!-- Renner -->
+                        <div class="store-carousel-item">
+                            <div class="store-logo store-logo--light store-logo--renner">
+                                R
+                            </div>
+                            <span class="store-carousel-label">Renner</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SEÇÃO: SEUS INTERESSES -->
+                <section>
+                    <div class="profile-section-header">
+                        <h2 class="profile-section-title">Seus interesses</h2>
+                        <button id="edit-interests" class="profile-section-action">
+                            Editar interesses →
+                        </button>
+                    </div>
+                    <!-- Pills de Interesses -->
+                    <div class="interest-pills">
+                    </div>
+                </section>
+
+                <!-- SEÇÃO: MENU DE CONFIGURAÇÕES E SUPORTE -->
+                <section class="profile-menu">
+                    <!-- Configurações -->
+                    <button class="profile-menu-item">
+                        <div class="profile-menu-item-left">
+                            <span class="profile-menu-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                            </span>
+                            <span class="profile-menu-label">Configurações</span>
+                        </div>
+                        <span class="profile-menu-chevron">›</span>
+                    </button>
+
+                    <!-- Ajuda e suporte -->
+                    <button class="profile-menu-item">
+                        <div class="profile-menu-item-left">
+                            <span class="profile-menu-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </span>
+                            <span class="profile-menu-label">Ajuda e suporte</span>
+                        </div>
+                        <span class="profile-menu-chevron">›</span>
+                    </button>
+
+                    <!-- Sair -->
+                    <button id="logout-btn" class="profile-menu-item profile-menu-item--danger">
+                        <div class="profile-menu-item-left">
+                            <span class="profile-menu-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                </svg>
+                            </span>
+                            <span class="profile-menu-label">Sair</span>
+                        </div>
+                        <span class="profile-menu-chevron">›</span>
+                    </button>
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ============================================================
+         MENU DE NAVEGAÇÃO INFERIOR (Apenas dispositivos móveis < 1024px)
+         ============================================================ -->
+    <nav class="app-bottom-nav" aria-label="Navegação principal">
+        <!-- Inicio -->
+        <a href="3-inicio-feed.html" class="bottom-nav-link">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10.5 12 3l9 7.5"></path>
+                <path d="M5 9.8V21h14V9.8"></path>
+            </svg>
+            <span class="bottom-nav-label">Início</span>
+        </a>
+        <!-- Lojas -->
+        <a href="6-Lojas-categorias.html" class="bottom-nav-link">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 9l1.5-5h15L21 9"></path>
+                <path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"></path>
+                <path d="M9 20v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"></path>
+                <path d="M3 9h18"></path>
+            </svg>
+            <span class="bottom-nav-label">Lojas</span>
+        </a>
+        <!-- Favoritos -->
+        <a href="9-favoritos.html" class="bottom-nav-link">
+            <svg class="bottom-nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+            <span class="bottom-nav-label">Favoritos</span>
+        </a>
+        
+        
+        <!-- Perfil -->
+        
+        <a href="10-IA-encontrei-para-mim.html" class="bottom-nav-link">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 2a10 10 0 1 0 10 10H12V2z"></path>
+    <path d="M12 12l2.1 12.1"></path>
+    <path d="M12 12l4.3-8.6"></path>
+    <circle cx="12" cy="12" r="3"></circle>
+</svg>
+            <span class="bottom-nav-label">IA Concierge</span>
+        </a>
+<a href="11-perfil.html" class="bottom-nav-link bottom-nav-link--active" onclick="event.preventDefault()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round">
+                <circle cx="12" cy="9" r="3.4"></circle>
+                <path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"></path>
+            </svg>
+            <span class="bottom-nav-label bottom-nav-label--active">Perfil</span>
+        </a>
+    </nav>
+
+    <!-- Lógica em JavaScript Moderno (ES6+) -->
+    <script src="js/shared/nav-side.js"></script>
+    <script src="js/shared/follow-store.js"></script>
+    <script src="js/shared/favorites-store.js"></script>
+    <script src="js/shared/interests-store.js"></script>
+    <script src="js/pages/profile.js"></script>
+
+    <!-- Controle discreto da notificação IA Concierge -->
+    <script>
+        (function () {
+            var notice = document.getElementById('ia-concierge-notice');
+            var closeBtn = document.getElementById('close-ia-notice');
+
+            if (notice && closeBtn) {
+                closeBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    notice.style.setProperty('display', 'none', 'important');
+                });
+            }
+        })();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-nav-side="left">
+<head>
+  <meta charset="UTF-8">
+  <!-- Aplica o lado do menu antes da renderização (evita o "pulo" da sidebar) -->
+  <script>
+      try {
+          var s = localStorage.getItem('gruplace:navSide');
+          if (s === 'right' || s === 'left') {
+              document.documentElement.setAttribute('data-nav-side', s);
+          }
+      } catch (e) {}
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>gruplace - Favoritos</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+    <link rel="stylesheet" href="css/shared/base.css">
+    <link rel="stylesheet" href="css/pages/favorites.css">
+    <link rel="stylesheet" href="css/shared/bottom-nav.css">
+  <style>
+    /* Cards de Favoritos — visual idêntico ao dos cards do feed (3-inicio-feed.html).
+       Escopo restrito a #products-grid-container; markup, classes e JS permanecem intactos. */
+    #products-grid-container {
+      --pg-line: #ececec;
+      --pg-muted: #777777;
+      --pg-text: #171717;
+      --pg-hover: #f5f5f5;
+      --pg-focus: #0a66ff;
+      --pg-pad: clamp(12px, 5.5cqw, 16px);
+      --pg-shadow: 0 1px 2px rgba(23, 23, 23, .03), 0 10px 28px rgba(23, 23, 23, .045);
+      visibility: hidden;
+display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+    @media (min-width: 1024px) {
+      #products-grid-container { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    }
+    #products-grid-container .product-card,
+    #products-grid-container .product-card *,
+    #products-grid-container .product-card *::before,
+    #products-grid-container .product-card *::after { box-sizing: border-box; }
+
+    #products-grid-container .product-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      min-width: 0;
+      max-width: none;
+      height: auto;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      container-type: inline-size;
+      border: 1px solid var(--pg-line);
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: var(--pg-shadow);
+      color: var(--pg-text);
+      font-family: 'Inter', sans-serif;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    #products-grid-container .product-card:hover {
+      transform: translateY(-2px);
+      border-color: #e0e0e0;
+      box-shadow: 0 1px 2px rgba(23, 23, 23, .04), 0 16px 36px rgba(23, 23, 23, .075);
+    }
+    #products-grid-container .product-card > * { flex: 0 0 auto; }
+
+    /* Imagem */
+    #products-grid-container .product-card .product-image-container {
+      position: relative;
+      width: 100%;
+      height: auto;
+      margin: 0;
+      padding: 0;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      border-radius: 0;
+      background: #eeeae6;
+    }
+    #products-grid-container .product-card .product-image {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 0;
+      transition: transform .6s cubic-bezier(.2, .7, .2, 1);
+    }
+    #products-grid-container .product-card:hover .product-image { transform: scale(1.03); }
+
+    /* Favoritar */
+    #products-grid-container .product-card .favorite-toggle-button {
+      position: absolute;
+      top: 6px;
+      right: 10px;
+      bottom: auto;
+      left: auto;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      margin: 0;
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, .65);
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 3px 10px rgba(17, 17, 17, .08);
+      cursor: pointer;
+    }
+    #products-grid-container .product-card .favorite-toggle-icon { width: 16px; height: 16px; }
+    #products-grid-container .product-card .favorite-toggle-icon,
+    #products-grid-container .product-card .favorite-toggle-icon path {
+      fill: #fff;
+      stroke: #000;
+      stroke-width: 2;
+      stroke-linejoin: round;
+    }
+    /* Selecionado: preenchimento preto (estado inicial dos favoritos = ativo) */
+    #products-grid-container .product-card .favorite-toggle-button:not(.is-inactive):not(.inactive):not([aria-pressed="false"]) .favorite-toggle-icon,
+    #products-grid-container .product-card .favorite-toggle-button:not(.is-inactive):not(.inactive):not([aria-pressed="false"]) .favorite-toggle-icon path {
+      fill: #000;
+      stroke: #000;
+    }
+
+    /* Loja + Seguir */
+    #products-grid-container .product-card .product-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 44px;
+      margin: 0;
+      padding: var(--pg-pad) var(--pg-pad) 0;
+    }
+    #products-grid-container .product-card .product-brand {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--pg-text);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    #products-grid-container .product-card .store-follow-button {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 0 11px;
+      border: 1px solid var(--pg-text);
+      border-radius: 50px;
+      background: #fff;
+      color: var(--pg-text);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .01em;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background .18s ease, color .18s ease;
+    }
+    #products-grid-container .product-card .store-follow-button:hover { background: var(--pg-hover); color: var(--pg-text); }
+
+    #products-grid-container .product-card .store-follow-button[aria-pressed="true"] {
+      background: #312e81;
+      border-color: #312e81;
+      color: #ffffff;
+    }
+
+    #products-grid-container .product-card .store-follow-button[aria-pressed="true"] {
+      background: #312e81;
+      border-color: #312e81;
+      color: #ffffff;
+    }
+
+    /* Título */
+    #products-grid-container .product-card .product-title {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin: 4px var(--pg-pad) 0;
+      padding: 0;
+      min-height: calc(2 * 1.3em);
+      color: var(--pg-text);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.3;
+      letter-spacing: -.02em;
+    }
+
+    /* Preço (ancorado no rodapé, acima do botão) */
+    #products-grid-container .product-card .product-price-wrapper {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 2px 8px;
+      margin: auto var(--pg-pad) 0;
+      padding: 14px 0 0;
+      border: 0;
+      background: none;
+      color: var(--pg-text);
+      line-height: 1.2;
+    }
+    #products-grid-container .product-card .product-price-wrapper::after {
+      content: '';
+      order: 2;
+      flex: 0 0 100%;
+      height: 0;
+    }
+
+    #products-grid-container .product-card .product-price {
+      order: 0;
+
+      color: var(--pg-text);
+      font-size: clamp(15px, 8cqw, 20px);
+      font-weight: 600;
+      letter-spacing: -.03em;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    #products-grid-container .product-card .product-discount {
+      order: 1;
+      display: inline-flex;
+      align-items: center;
+      min-height: 20px;
+      margin: 0;
+      padding: 0 7px;
+      border: 0;
+      border-radius: 2px;
+      background: var(--pg-text);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      white-space: nowrap;
+    }
+
+    #products-grid-container .product-card .product-price-old {
+      order: 3;
+      color: #929292;
+      font-size: 11px;
+      font-weight: 400;
+      line-height: 1.3;
+      text-decoration: line-through;
+      white-space: nowrap;
+    }
+
+    /* Ver na loja */
+    #products-grid-container .product-card .store-link-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      align-self: stretch;
+      width: auto;
+      min-height: 40px;
+      margin: 14px var(--pg-pad) var(--pg-pad);
+      padding: 0 12px;
+      border: 1px solid #e8e8e8;
+      border-radius: 3px;
+      background: #f4f5f7;
+      color: #171717;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .03em;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background .2s ease, transform .2s ease;
+    }
+    #products-grid-container .product-card .store-link-button:hover { background: #eceef1; border-color: #dedede; color: #171717; transform: translateY(-1px); }
+    #products-grid-container .product-card .store-link-button:active { transform: translateY(0); }
+    #products-grid-container .product-card .store-link-icon { width: 12px; height: 12px; flex: 0 0 auto; }
+
+    @container (max-width: 200px) {
+      #products-grid-container .product-card .product-brand { letter-spacing: .06em; }
+      #products-grid-container .product-card .store-follow-button { padding: 0 8px; }
+      #products-grid-container .product-card .product-title { font-size: 13px; }
+      #products-grid-container .product-card .store-link-button { min-height: 38px; font-size: 10.5px; }
+    }
+
+    #products-grid-container .product-card .favorite-toggle-button:focus-visible,
+    #products-grid-container .product-card .store-follow-button:focus-visible,
+    #products-grid-container .product-card .store-link-button:focus-visible {
+      outline: 2px solid var(--pg-focus);
+      outline-offset: -2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #products-grid-container .product-card,
+      #products-grid-container .product-card .product-image { transition: none; }
+      #products-grid-container .product-card:hover,
+      #products-grid-container .product-card:hover .product-image { transform: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+
+    <!-- ========== BARRA LATERAL (desktop) ========== -->
+    <aside class="app-sidebar" aria-label="Navegação principal">
+
+      <!-- Marca -->
+      <a href="index.html" class="sidebar-brand" aria-label="Voltar para o início">
+        <span class="brand-logo">gp</span>
+        <span class="brand-name">gruplace</span>
+      </a>
+
+      <!-- Navegação -->
+      <nav class="sidebar-nav">
+        <a href="3-inicio-feed.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" class="sidebar-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5"></path>
+            <path d="M5 9.8V21h14V9.8"></path>
+          </svg>
+          Início
+        </a>
+        <a href="6-Lojas-categorias.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" class="sidebar-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l1.5-5h15L21 9"></path>
+            <path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"></path>
+            <path d="M9 20v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"></path>
+            <path d="M3 9h18"></path>
+          </svg>
+          Lojas
+        </a>
+        <a href="9-favoritos.html" class="sidebar-link sidebar-link--active" aria-current="page" onclick="if (this.getAttribute('aria-current') === 'page') { event.preventDefault(); }">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                        width="20" height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+          Favoritos
+        </a>
+        
+        <a href="10-IA-encontrei-para-mim.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" class="sidebar-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a10 10 0 1 0 10 10H12V2z"></path>
+            <path d="M12 12l2.1 12.1"></path>
+            <path d="M12 12l4.3-8.6"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          IA Concierge
+        </a>
+        <a href="11-perfil.html" class="sidebar-link">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                        <circle cx="12" cy="9" r="3.4"></circle>
+                        <path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"></path>
+                    </svg>
+          Perfil
+        </a>
+      </nav>
+
+      <!-- Rodapé da sidebar (alternar posição) -->
+      <div class="sidebar-footer">
+        
+      </div>
+    </aside>
+
+    <!-- ========== COLUNA PRINCIPAL (Favoritos) ========== -->
+    <main class="app-main">
+
+      <header class="page-header">
+        <h1 class="page-title">Favoritos</h1>
+      </header>
+
+      <!-- Busca e filtros -->
+      <div class="search-filter-row">
+
+        <div class="search-container">
+          <span class="search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+          </span>
+
+          <input
+            id="favorites-search-input"
+            class="search-input"
+            type="search"
+            placeholder="Buscar nos favoritos"
+            autocomplete="off"
+          >
+        </div>
+
+        <button type="button" class="filter-button" aria-label="Filtros">
+          <svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 6h16"></path>
+            <path d="M7 12h10"></path>
+            <path d="M10 18h4"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Categorias -->
+      <div class="category-filters no-scrollbar">
+        <button type="button" class="category-filter-button category-filter-button--active" data-category="todos">
+          Todos
+        </button>
+        <button type="button" class="category-filter-button category-filter-button--inactive" data-category="moda">
+          Moda
+        </button>
+        <button type="button" class="category-filter-button category-filter-button--inactive" data-category="beleza">
+          Beleza
+        </button>
+        <button type="button" class="category-filter-button category-filter-button--inactive" data-category="tecnologia">
+          Tecnologia
+        </button>
+        <button type="button" class="category-filter-button category-filter-button--inactive" data-category="gastronomia">
+          Gastronomia
+        </button>
+      </div>
+
+      <!-- Produtos -->
+      <div id="products-grid-container" class="favorites-grid">
+
+        <!-- Produto 1 -->
+        <article class="product-card" data-category="moda" data-name="tênis air force 1 nike">
+          <button type="button" class="favorite-toggle-button" aria-label="Favorito">
+            <svg class="favorite-toggle-icon" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.8 8.6c0 5.5-8.8 10.4-8.8 10.4S3.2 14.1 3.2 8.6A4.6 4.6 0 0 1 12 6.3a4.6 4.6 0 0 1 8.8 2.3Z"></path>
+            </svg>
+          </button>
+
+          <div class="product-image-container">
+            <img class="product-image" src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=400&auto=format&fit=crop&q=60" alt="Tênis Air Force 1">
+          </div>
+
+          <div class="product-brand-row">
+            <span class="product-brand">Nike</span>
+            <button type="button" class="store-follow-button">Seguir</button>
+          </div>
+
+          <h3 class="product-title">Tênis Air Force 1</h3>
+
+          <div class="product-price-row">
+            <span class="product-price">R$ 799,90</span>
+            <span class="product-discount">20% OFF</span>
+          </div>
+
+          <button type="button" class="store-link-button">
+            Ver na loja
+            <svg class="store-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7"></path>
+              <path d="M7 7h10v10"></path>
+            </svg>
+          </button>
+        </article>
+
+        <!-- Produto 2 -->
+        <article class="product-card" data-category="beleza" data-name="kit skincare sephora">
+          <button type="button" class="favorite-toggle-button" aria-label="Favorito">
+            <svg class="favorite-toggle-icon" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.8 8.6c0 5.5-8.8 10.4-8.8 10.4S3.2 14.1 3.2 8.6A4.6 4.6 0 0 1 12 6.3a4.6 4.6 0 0 1 8.8 2.3Z"></path>
+            </svg>
+          </button>
+
+          <div class="product-image-container">
+            <img class="product-image" src="https://images.unsplash.com/photo-1556228720-195a672e8a03?w=400&auto=format&fit=crop&q=60" alt="Kit skincare">
+          </div>
+
+          <div class="product-brand-row">
+            <span class="product-brand">Sephora</span>
+            <button type="button" class="store-follow-button">Seguir</button>
+          </div>
+
+          <h3 class="product-title">Kit skincare</h3>
+
+          <div class="product-price-row">
+            <span class="product-price">R$ 249,90</span>
+            <span class="product-discount">15% OFF</span>
+          </div>
+
+          <button type="button" class="store-link-button">
+            Ver na loja
+            <svg class="store-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7"></path>
+              <path d="M7 7h10v10"></path>
+            </svg>
+          </button>
+        </article>
+
+        <!-- Produto 3 -->
+        <article class="product-card" data-category="moda" data-name="bolsa transversal zara">
+          <button type="button" class="favorite-toggle-button" aria-label="Favorito">
+            <svg class="favorite-toggle-icon" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.8 8.6c0 5.5-8.8 10.4-8.8 10.4S3.2 14.1 3.2 8.6A4.6 4.6 0 0 1 12 6.3a4.6 4.6 0 0 1 8.8 2.3Z"></path>
+            </svg>
+          </button>
+
+          <div class="product-image-container">
+            <img class="product-image" src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=400&auto=format&fit=crop&q=60" alt="Bolsa transversal">
+          </div>
+
+          <div class="product-brand-row">
+            <span class="product-brand">Zara</span>
+            <button type="button" class="store-follow-button">Seguir</button>
+          </div>
+
+          <h3 class="product-title">Bolsa transversal</h3>
+
+          <div class="product-price-row">
+            <span class="product-price">R$ 299,90</span>
+          </div>
+
+          <button type="button" class="store-link-button">
+            Ver na loja
+            <svg class="store-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7"></path>
+              <path d="M7 7h10v10"></path>
+            </svg>
+          </button>
+        </article>
+
+        <!-- Produto 4 -->
+        <article class="product-card" data-category="tecnologia" data-name="fone de ouvido jbl">
+          <button type="button" class="favorite-toggle-button" aria-label="Favorito">
+            <svg class="favorite-toggle-icon" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.8 8.6c0 5.5-8.8 10.4-8.8 10.4S3.2 14.1 3.2 8.6A4.6 4.6 0 0 1 12 6.3a4.6 4.6 0 0 1 8.8 2.3Z"></path>
+            </svg>
+          </button>
+
+          <div class="product-image-container">
+            <img class="product-image" src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&auto=format&fit=crop&q=60" alt="Fone de ouvido">
+          </div>
+
+          <div class="product-brand-row">
+            <span class="product-brand">JBL</span>
+            <button type="button" class="store-follow-button">Seguir</button>
+          </div>
+
+          <h3 class="product-title">Fone de ouvido</h3>
+
+          <div class="product-price-row">
+            <span class="product-price">R$ 499,90</span>
+          </div>
+
+          <button type="button" class="store-link-button">
+            Ver na loja
+            <svg class="store-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7"></path>
+              <path d="M7 7h10v10"></path>
+            </svg>
+          </button>
+        </article>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ========== MENU DE NAVEGAÇÃO INFERIOR (mobile) ========== -->
+  <nav class="app-bottom-nav" aria-label="Navegação principal">
+    <a href="3-inicio-feed.html" class="nav-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 10.5 12 3l9 7.5"></path>
+        <path d="M5 9.8V21h14V9.8"></path>
+      </svg>
+      <span class="nav-label">Início</span>
+    </a>
+    <a href="6-Lojas-categorias.html" class="nav-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 9l1.5-5h15L21 9"></path>
+        <path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"></path>
+        <path d="M9 20v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"></path>
+        <path d="M3 9h18"></path>
+      </svg>
+      <span class="nav-label">Lojas</span>
+    </a>
+    <a href="9-favoritos.html" class="nav-item nav-item--active" aria-current="page" onclick="if (this.getAttribute('aria-current') === 'page') { event.preventDefault(); }">
+      <svg class="nav-icon-lg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+      </svg>
+      <span class="nav-label nav-label--active">Favoritos</span>
+    </a>
+    
+        <a href="10-IA-encontrei-para-mim.html" class="nav-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2a10 10 0 1 0 10 10H12V2z"></path>
+        <path d="M12 12l2.1 12.1"></path>
+        <path d="M12 12l4.3-8.6"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+      <span class="nav-label">IA Concierge</span>
+    </a>
+<a href="11-perfil.html" class="nav-item">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                        <circle cx="12" cy="9" r="3.4"></circle>
+                        <path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"></path>
+                    </svg>
+      <span class="nav-label">Perfil</span>
+    </a>
+  </nav>
+
+  <!-- ============================================================
+       JAVASCRIPT
+       ============================================================ -->
+    <script src="js/shared/nav-side.js"></script>
+    <script src="js/shared/favorites-store.js"></script>
+    <script src="js/shared/follow-store.js"></script>
+    <script src="js/pages/favorites.js"></script>
+</body>
+</html>

@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-nav-side="left">
+
+<head>
+    <meta charset="UTF-8">
+    <!-- Aplica o lado do menu antes da renderização (evita o "pulo" da sidebar) -->
+    <script>
+        try {
+            var s = localStorage.getItem('gruplace:navSide');
+            if (s === 'right' || s === 'left') {
+                document.documentElement.setAttribute('data-nav-side', s);
+            }
+        } catch (e) { }
+    </script>
+    
+    <!-- Inicializa a aba da URL antes da primeira renderização -->
+    <script>
+        (() => {
+            const aba = window.location.hash.replace('#', '');
+            const abasValidas = ['visao-geral', 'novidades', 'ofertas', 'cupons'];
+
+            if (!abasValidas.includes(aba) || aba === 'visao-geral') return;
+
+            const estilo = document.createElement('style');
+
+            estilo.textContent = `
+                .tab-btn[data-tab="${aba}"] {
+                    font-weight: 600 !important;
+                    color: var(--color-white) !important;
+                    background-color: var(--color-indigo-950) !important;
+                    box-shadow: var(--shadow-xs) !important;
+                }
+
+                .tab-btn--active:not([data-tab="${aba}"]) {
+                    font-weight: 500 !important;
+                    color: var(--color-slate-600) !important;
+                    background-color: var(--color-slate-100) !important;
+                    box-shadow: none !important;
+                }
+
+                #tab-content [data-panel] {
+                    display: none !important;
+                }
+
+                #tab-content [data-panel="${aba}"] {
+                    display: block !important;
+                }
+            `;
+
+            document.head.appendChild(estilo);
+
+            // Remove o estilo temporário após a inicialização das abas.
+            document.addEventListener('DOMContentLoaded', () => {
+                estilo.remove();
+            }, { once: true });
+        })();
+    </script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>gruplace - ZARA Detalhes</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/shared/base.css">
+    <link rel="stylesheet" href="css/pages/store-page.css">
+    <link rel="stylesheet" href="css/pages/store-page-zara-standard.css">
+    <link rel="stylesheet" href="css/shared/bottom-nav.css">
+    <!-- Font Awesome (ícones das redes sociais da loja) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        crossorigin="anonymous" referrerpolicy="no-referrer">
+
+    <!-- CSS compartilhado das abas Ofertas e Novidades (portado de card-experiencia-loja.html; escopado em .feed-panel) -->
+    <style>
+        .feed-panel {
+            --line: #e7e5dd;
+            --muted: #8a8880;
+            --text: #111111;
+            --blue: #0a66ff;
+            --secondary: #4a4a4a;
+            --shadow: 0 1px 2px rgba(17, 17, 17, .04), 0 8px 24px rgba(17, 17, 17, .04);
+            min-width: 0;
+            max-width: 100%;
+        }
+        .feed-panel > section { min-width: 0; max-width: 100%; }
+        .feed-panel, .feed-panel *, .feed-panel *::before, .feed-panel *::after { box-sizing: border-box; }
+
+        .feed-panel .section-label { margin: 0 0 14px; color: var(--muted); font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+
+
+        .feed-panel .promotion-section-title {
+            margin-top: 24px;
+            margin-bottom: 14px;
+        }
+        .feed-panel .promotion-section-title .section-title {
+            margin: 0;
+        }
+
+        /* Cards de promoção */
+        .feed-panel .promotion-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .feed-panel .promotion-card { padding: 15px; border: 1px solid var(--line); border-radius: 15px; background: #fff; transition: transform .15s ease, box-shadow .15s ease; }
+        .feed-panel .promotion-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(17, 17, 17, .06); }
+        .feed-panel .promotion-card__top { display: flex; align-items: center; gap: 10px; }
+        .feed-panel .promotion-card__discount { width: 46px; height: 46px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #f5f4ef; color: #111; font-size: 13px; font-weight: 700; }
+        .feed-panel .promotion-card__title { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.3; }
+        .feed-panel .promotion-card__description { margin: 3px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+
+        /* Feed horizontal */
+        .feed-panel .store-feed-row { display: flex; gap: 14px; margin-top: 16px; padding-bottom: 6px; overflow-x: auto; scroll-snap-type: x mandatory; max-width: 100%; }
+        .feed-panel .store-feed-post { flex: 0 0 220px; display: flex; flex-direction: column; scroll-snap-align: start; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: var(--shadow); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+        .feed-panel .store-feed-post:hover { transform: translateY(-2px); border-color: #dcdad5; }
+        .feed-panel .store-feed-image { position: relative; aspect-ratio: 1.1 / 1; overflow: hidden; background: #e8e6e1; }
+        .feed-panel .store-feed-image img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+        .feed-panel .store-feed-post:hover .store-feed-image img { transform: scale(1.03); }
+        .feed-panel .store-feed-tag { position: absolute; top: 10px; left: 10px; display: inline-flex; align-items: center; min-height: 24px; padding: 0 9px; border: 1px solid rgba(255, 255, 255, .65); border-radius: 999px; background: rgba(255, 255, 255, .92); color: #252525; font-size: 9px; font-weight: 700; letter-spacing: .06em; box-shadow: 0 3px 10px rgba(17, 17, 17, .08); }
+        .feed-panel .store-feed-content { flex: 1; display: flex; flex-direction: column; padding: 12px 12px 0; }
+        .feed-panel [data-post-id="launch-post-essenciais"] .store-feed-content { padding-bottom: 12px; }
+        .feed-panel [data-post-id="launch-post-colecao"] .store-feed-content,
+        .feed-panel [data-post-id="launch-post-limitada"] .store-feed-content,
+        .feed-panel [data-post-id="launch-post-piso-1"] .store-feed-content { padding-bottom: 12px; }
+        .feed-panel [data-post-id="ofertas-post-promo"] .store-feed-content,
+        .feed-panel [data-post-id="ofertas-post-lancamento"] .store-feed-content,
+        .feed-panel [data-post-id="ofertas-post-novidades"] .store-feed-content,
+        .feed-panel [data-post-id="ofertas-post-ultimas-unidades"] .store-feed-content { padding-bottom: 12px; }
+
+        .feed-panel .store-feed-post-title { margin: 0; color: var(--text); font-size: 13px; font-weight: 600; line-height: 1.3; }
+        .feed-panel .store-feed-description { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .feed-panel .store-feed-product { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 10px; }
+        .feed-panel .store-feed-product-name { color: var(--muted); font-size: 10px; font-weight: 600; }
+        .feed-panel .store-feed-price { flex: 0 0 auto; color: var(--text); font-size: 12px; font-weight: 700; }
+
+        .feed-panel .store-feed-price s {
+            color: #929292;
+        }
+
+
+        .feed-panel [data-post-id="ofertas-post-lancamento"] .store-feed-price strong {
+            display: inline-flex;
+            align-items: center;
+            min-height: 20px;
+            margin-left: 5px;
+            padding: 0 7px;
+            border: 0;
+            border-radius: 2px;
+            background: #000;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: .04em;
+            white-space: nowrap;
+        }
+
+        /* Ajustes dos cards de ofertas dinâmicas da Zara */
+        
+        .feed-panel #zara-dynamic-offers .store-feed-post-title {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            height: 34px;
+            min-height: 34px;
+            max-height: 34px;
+            overflow: hidden;
+            line-height: 1.3;
+        }
+
+        .feed-panel #zara-dynamic-offers .store-feed-description {
+            height: 32px;
+            margin-top: 2px;
+            min-height: 32px;
+            max-height: 32px;
+            overflow: hidden;
+        }
+
+.feed-panel #zara-dynamic-offers .store-feed-content {
+            min-height: 132px;
+            padding-bottom: 12px;
+        }
+
+        .feed-panel #zara-dynamic-offers .store-feed-description {
+            min-height: 32px;
+        }
+
+        .feed-panel #zara-dynamic-offers .store-feed-product {
+            margin-top: 4px;
+            padding-top: 2px;
+            justify-content: flex-start;
+        }
+
+        .feed-panel #zara-dynamic-offers .store-feed-price {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .feed-panel #zara-dynamic-offers .store-feed-price strong {
+            display: inline-flex;
+            align-items: center;
+            min-height: 20px;
+            margin-left: 5px;
+            padding: 0 7px;
+            border: 0;
+            border-radius: 2px;
+            background: #000;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: .04em;
+            white-space: nowrap;
+        }
+
+        /* Preços das ofertas dinâmicas — padrão 3-inicio-feed */
+        .feed-panel #zara-dynamic-offers .product-price-wrapper {
+            display: flex;
+            
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2px 8px;
+            margin: 0;
+            padding: 6px 0 0;
+            border: 0;
+            background: none;
+            color: var(--text);
+            line-height: 1.2;
+        }
+
+        .feed-panel #zara-dynamic-offers .product-price-wrapper::after {
+            content: '';
+            order: 2;
+            flex: 0 0 100%;
+            height: 0;
+        }
+
+        .feed-panel #zara-dynamic-offers .product-price {
+            order: 0;
+            color: var(--text);
+            font-size: 14px !important;
+            font-weight: 600;
+            letter-spacing: -.03em;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .feed-panel #zara-dynamic-offers .product-discount {
+            order: 1;
+            display: inline-flex;
+            align-items: center;
+            min-height: 20px;
+            margin: 0;
+            padding: 0 7px;
+            border: 0;
+            border-radius: 2px;
+            background: var(--text);
+            color: #fff;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: .04em;
+            white-space: nowrap;
+        }
+
+        .feed-panel #zara-dynamic-offers .product-price-old {
+            order: 3;
+            color: #929292;
+            font-size: 11px;
+            font-weight: 400;
+            line-height: 1.3;
+            text-decoration: line-through;
+            white-space: nowrap;
+        }
+
+        /* Ações: Curtir / Salvar / Compartilhar */
+        .feed-panel .store-feed-actions { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 12px; border-top: 1px solid var(--line); }
+        .feed-panel .store-feed-action { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 0; background: transparent; color: #555550; cursor: pointer; font: inherit; font-size: 9.5px; font-weight: 600; transition: background .18s ease, color .18s ease, transform .12s ease; }
+        .feed-panel .store-feed-action + .store-feed-action { border-left: 1px solid var(--line); }
+        .feed-panel .store-feed-action:hover { background: #f5f4ef; color: #111; }
+        .feed-panel .store-feed-action:active { transform: scale(.97); }
+        .feed-panel .store-feed-action.is-active { color: var(--blue); font-weight: 700; }
+        .feed-panel .store-feed-action svg { width: 14px; height: 14px; flex: 0 0 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+        .feed-panel .store-feed-action.is-active svg { stroke-width: 2.15; }
+        .feed-panel .store-feed-action.share-flash { animation: feedPanelShare .28s ease; }
+        @keyframes feedPanelShare { 50% { transform: scale(.96); } }
+
+        .feed-panel .store-feed-toast { position: fixed; right: 20px; bottom: 20px; z-index: 1100; max-width: calc(100vw - 40px); padding: 12px 16px; border-radius: 8px; background: #111; color: #fff; font-size: 13px; opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease; }
+        .feed-panel .store-feed-toast.is-visible { opacity: 1; transform: translateY(0); }
+
+        /* Lançamentos (aba Novidades): cards de resumo */
+        .feed-panel .launch-row { display: flex; gap: 14px; margin-top: 16px; padding-bottom: 6px; overflow-x: auto; scroll-snap-type: x mandatory; max-width: 100%; }
+        .feed-panel .launch-card,
+        .feed-panel .store-feed-post.launch-card { flex: 0 0 220px; scroll-snap-align: start; }
+        .feed-panel .launch-card--summary { padding: 17px; border: 1px solid var(--line); border-radius: 15px; background: #fff; }
+        .feed-panel .launch-card__tag { display: inline-flex; padding: 5px 9px; border-radius: 999px; background: rgba(10, 102, 255, .06); border: 1px solid rgba(10, 102, 255, .18); color: #0a66ff; font-size: 10px; font-weight: 600; text-transform: uppercase; }
+        .feed-panel .launch-card__title { margin: 11px 0 0; font-size: 15px; font-weight: 650; }
+        .feed-panel .launch-card__description { margin: 5px 0 0; color: var(--secondary); font-size: 12.5px; line-height: 1.5; }
+
+        /* Fundo da página: #f4f5f7 (!important garante a precedência sobre o CSS externo) */
+        html, body { background-color: #f4f5f7 !important; }
+
+        /* Espaçamento extra entre o título da loja e o subtítulo */
+        .store-title + .store-subtitle { padding-top: 6px; }
+
+        /* Localização em linha única: Shopping | Piso • Loja */
+        .store-location--inline { flex-wrap: wrap; column-gap: 6px; }
+        .store-location-sep { opacity: .45; }
+
+        /* Ícones de redes sociais / site (aba Visão geral) */
+        .store-social { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+        .store-social-link { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%; background: #f4f5f7; color: #1e1b4b; font-size: 18px; line-height: 1; text-decoration: none; transition: opacity .2s ease, transform .15s ease; }
+        .store-social-link:hover { opacity: .8; transform: translateY(-1px); }
+        .store-social-link:focus-visible { outline: 2px solid #0a66ff; outline-offset: 2px; }
+
+        /* Cupons empilhados na aba Cupons */
+        [data-panel="cupons"] .coupon-card + .coupon-card { margin-top: 12px; }
+
+        @media (max-width: 600px) {
+            .feed-panel .promotion-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 480px) {
+            .feed-panel .store-feed-post { flex-basis: 190px; }
+            .feed-panel .store-feed-toast { right: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+        }
+    
+/* PUBLICAÇÕES DINÂMICAS DO PAINEL — ZARA */
+#zara-dynamic-news .store-feed-image img,
+#zara-dynamic-news .store-feed-image video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+#zara-dynamic-news .store-feed-content {
+    padding-bottom: 12px;
+}
+#zara-dynamic-news .news-media-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 132px;
+    width: 100%;
+    background: #eeeae6;
+    color: #777;
+    font-size: 28px;
+}
+#zara-dynamic-news .store-feed-event-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 10px;
+}
+#zara-dynamic-news .store-feed-publication-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    background: #f4f5f7;
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+}
+#zara-dynamic-news .store-feed-publication-cta:hover {
+    background: #e9eaed;
+}
+
+/* ALTURA PADRONIZADA DOS CARDS DE NOVIDADES */
+#zara-dynamic-news .store-feed-post {
+    flex: 0 0 220px;
+}
+
+#zara-dynamic-news .store-feed-content {
+    flex: 0 0 132px;
+    height: 132px;
+    min-height: 132px;
+    padding: 8px 12px;
+    overflow: hidden;
+}
+
+#zara-dynamic-news .store-feed-post-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    margin: 0;
+    line-height: 1.2;
+    max-height: 31.2px;
+}
+
+#zara-dynamic-news .store-feed-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    margin: 3px 0 0;
+    line-height: 1.25;
+    max-height: 27.5px;
+}
+
+#zara-dynamic-news .store-feed-event-info {
+    flex-shrink: 0;
+    margin-top: auto;
+    gap: 2px;
+    font-size: 9px;
+    line-height: 1.15;
+}
+
+#zara-dynamic-news .store-feed-publication-cta {
+    flex-shrink: 0;
+    margin-top: 4px;
+    padding: 5px 10px;
+}
+
+@media (max-width: 480px) {
+    #zara-dynamic-news .store-feed-post {
+        flex-basis: 190px;
+    }
+}
+
+
+
+/* ALINHAMENTO DOS CTAs — PUBLICAÇÕES DINÂMICAS ZARA */
+.feed-panel #zara-dynamic-news {
+    align-items: stretch;
+}
+
+.feed-panel #zara-dynamic-news > .store-feed-post {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+}
+
+.feed-panel #zara-dynamic-news .store-feed-content {
+    flex: 0 0 143px;
+    height: 143px;
+    min-height: 143px;
+    max-height: 143px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.feed-panel #zara-dynamic-news .store-feed-publication-cta {
+    margin-top: auto;
+    align-self: flex-start;
+}
+
+</style>
+
+</head>
+
+<body>
+
+    <!-- ============================================================
+         SHELL PRINCIPAL RESPONSIVO
+         ============================================================ -->
+    <div class="app-shell">
+
+        <!-- ========== BARRA LATERAL (desktop) ========== -->
+        <aside class="app-sidebar" aria-label="Navegação principal">
+
+            <!-- Marca -->
+            <a href="index.html" class="sidebar-brand" aria-label="Voltar para o início">
+                <span class="brand-logo">gp</span>
+                <span class="brand-name">gruplace</span>
+            </a>
+
+            <!-- Navegação -->
+            <nav class="sidebar-nav">
+                <a href="3-inicio-feed.html" class="sidebar-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="sidebar-link-icon" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 10.5 12 3l9 7.5"></path>
+                        <path d="M5 9.8V21h14V9.8"></path>
+                    </svg>
+                    Início
+                </a>
+                <a href="6-Lojas-categorias.html" class="sidebar-link sidebar-link--active">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="sidebar-link-icon" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9l1.5-5h15L21 9"></path>
+                        <path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"></path>
+                        <path d="M9 20v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"></path>
+                        <path d="M3 9h18"></path>
+                    </svg>
+                    Lojas
+                </a>
+                <a href="9-favoritos.html" class="sidebar-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="sidebar-link-icon" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                    Favoritos
+                </a>
+                
+                <a href="10-IA-encontrei-para-mim.html" class="sidebar-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="sidebar-link-icon" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2a10 10 0 1 0 10 10H12V2z"></path>
+                        <path d="M12 12l2.1 12.1"></path>
+                        <path d="M12 12l4.3-8.6"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    IA Concierge
+                </a>
+                <a href="11-perfil.html" class="sidebar-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="sidebar-link-icon" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                        <circle cx="12" cy="9" r="3.4"></circle>
+                        <path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"></path>
+                    </svg>
+                    Perfil
+                </a>
+            </nav>
+
+            <!-- Rodapé da sidebar (alternar posição) -->
+            <div class="sidebar-footer">
+                
+            </div>
+        </aside>
+
+        <!-- ========== COLUNA PRINCIPAL (Detalhes da Loja) ========== -->
+        <main class="app-main">
+
+            <!-- CABEÇALHO / CAPA DA LOJA -->
+            <header class="store-cover">
+                <!-- Imagem de Capa -->
+                <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&auto=format&fit=crop&q=80"
+                    alt="Capa Loja Zara" class="store-cover-image">
+                <div class="store-cover-gradient"></div>
+
+                <!-- Botão Voltar -->
+                <button class="store-back-btn" aria-label="Voltar">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="store-back-icon" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+            </header>
+
+            <!-- CONTEÚDO PRINCIPAL -->
+            <div class="store-content stack-5">
+
+                <!-- Perfil e Botão Seguir -->
+                <div class="store-profile-row">
+                    <!-- Avatar da Zara -->
+                    <div class="store-avatar">
+                        <span class="store-avatar-text">ZARA</span>
+                    </div>
+                    <!-- Botão Seguir Interativo -->
+                    <button id="btn-follow" class="store-follow-btn">
+                        + Seguir
+                    </button>
+                </div>
+
+                <!-- Informações da Loja -->
+                <div>
+                    <h1 class="store-title">ZARA</h1>
+                    <p class="store-subtitle">Moda e Acessórios</p>
+                    <div class="store-location store-location--inline">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="store-location-icon" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <span>Piso L2 • Loja 214</span>
+                    </div>
+                </div>
+
+                <!-- Abas de Navegação (Visão geral, Novidades, Ofertas, Cupons) -->
+                <nav class="store-tabs no-scrollbar">
+                    <button class="tab-btn tab-btn--active" data-tab="visao-geral">
+                        Visão geral
+                    </button>
+                    <button class="tab-btn tab-btn--hoverable" data-tab="novidades">
+                        Novidades
+                    </button>
+                    <button class="tab-btn tab-btn--hoverable" data-tab="ofertas">
+                        Ofertas
+                    </button>
+                    <button class="tab-btn tab-btn--hoverable" data-tab="cupons">
+                        Cupons
+                    </button>
+                </nav>
+
+                <!-- CONTEÚDO DA ABA ATIVA - Visão Geral -->
+                <div id="tab-content" class="stack-6">
+                    <div data-panel="visao-geral" class="stack-6">
+
+
+                        <!-- Seção:Visão Geral -->
+
+                        <section class="store-about">
+                            <h2 class="section-title store-about-title">Sobre a loja</h2>
+                            <p class="store-about-text">
+                                A Zara é uma marca de moda internacional que oferece roupas, calçados e acessórios com
+                                estilo, qualidade e autenticidade.
+                            </p>
+
+                            <!-- Redes sociais e site da loja -->
+                            <nav class="store-social" aria-label="Redes sociais e site da loja">
+                                <a class="store-social-link" href="https://www.instagram.com/zara/" target="_blank"
+                                    rel="noopener noreferrer" aria-label="Instagram da Zara (abre em nova aba)">
+                                    <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+                                </a>
+                                <a class="store-social-link" href="https://wa.me/" target="_blank"
+                                    rel="noopener noreferrer" aria-label="WhatsApp da Zara (abre em nova aba)">
+                                    <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                                </a>
+                                <a class="store-social-link" href="https://www.tiktok.com/@zara" target="_blank"
+                                    rel="noopener noreferrer" aria-label="TikTok da Zara (abre em nova aba)">
+                                    <i class="fa-brands fa-tiktok" aria-hidden="true"></i>
+                                </a>
+                                <a class="store-social-link" href="https://www.zara.com/br/" target="_blank"
+                                    rel="noopener noreferrer" aria-label="Site da Zara (abre em nova aba)">
+                                    <i class="fa-solid fa-globe" aria-hidden="true"></i>
+                                </a>
+                            </nav>
+                        </section>
+                    </div>
+
+                    <!-- Seção: Novidades -->
+
+                    <div data-panel="novidades" class="stack-6 feed-panel" style="display:none">
+                        <!-- Seção: Novidades (conteúdo da aba Lançamentos) -->
+                        <div class="launch-section-title" style="margin-top: 24px; margin-bottom: 14px;">
+    <h2 class="section-title" style="margin: 0;">Publicações da loja</h2>
+</div>
+<div id="zara-dynamic-news" class="launch-row"></div>
+
+<section class="content-section novidades-lancamentos">
+                          <div class="section-header">
+    <h2 class="section-title">Destaques da loja</h2>
+    <a href="#" class="section-link">
+        Ver todas <span class="section-link-arrow">→</span>
+    </a>
+</div>
+
+                          
+
+                          <!-- INICIO CARD 1 - lancamentos -->
+                          <div class="launch-row">
+
+                            <article class="store-feed-post launch-card" data-post-id="launch-post-colecao">
+
+                              <div class="store-feed-image">
+                                <img
+                                  src="https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?auto=format&amp;fit=crop&amp;w=1200&amp;q=85"
+                                  alt="Últimas unidades da loja" loading="lazy">
+                                <span class="store-feed-tag">LANÇAMENTO</span>
+                              </div>
+
+                              <div class="store-feed-content">
+                                <h3 class="store-feed-post-title">Conjunto Manga Longa</h3>
+                                <p class="store-feed-description">Renove seu visual com este lindo conjunto amarelo! Uma combinação de estilo, conforto e elegância para diversas ocasiões.</p>
+                                <div class="store-feed-product">
+    <span class="store-feed-product-name">Conjunto Manga Longa</span>
+    <span class="store-feed-price">
+        <s>R$ 169,00</s>
+        R$ 135,00
+        <strong>20% OFF</strong>
+    </span>
+</div>
+                                
+                              </div>
+
+                            </article>
+
+                            <article class="store-feed-post launch-card" data-post-id="launch-post-essenciais">
+
+                              <div class="store-feed-image">
+                                <img
+                                  src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&amp;fit=crop&amp;w=1200&amp;q=85"
+                                  alt="Novidades da loja" loading="lazy">
+                                <span class="store-feed-tag">NOVIDADE</span>
+                              </div>
+
+                              <div class="store-feed-content">
+                                <h3 class="store-feed-post-title">Linha Essenciais acaba de chegar</h3>
+                                <p class="store-feed-description">Descubra os novos básicos da temporada e encontre peças para todos
+                                  os momentos.</p>
+                                <div class="store-feed-product">
+                                  
+                                  <span class="store-feed-price">A partir de R$ 219</span>
+                                </div>
+                                
+                              </div>
+
+                            </article>
+
+                            <article class="store-feed-post launch-card" data-post-id="launch-post-limitada">
+
+                              <div class="store-feed-image">
+                                <img
+                                  src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&amp;fit=crop&amp;w=1200&amp;q=85"
+                                  alt="Coleção exclusiva da loja" loading="lazy">
+                                <span class="store-feed-tag">EXCLUSIVO</span>
+                              </div>
+
+                              <div class="store-feed-content">
+                                <h3 class="store-feed-post-title">Edição limitada para esta temporada</h3>
+                                <p class="store-feed-description">Peças exclusivas acabam de chegar à loja. Garanta seus favoritos
+                                  antes que saiam de cena.</p>
+                                <div class="store-feed-product">
+                                  
+                                  <span class="store-feed-price">A partir de R$ 249</span>
+                                </div>
+                                
+                              </div>
+
+                            </article>
+
+                            <article class="store-feed-post launch-card" data-post-id="launch-post-piso-1">
+
+                              <div class="store-feed-image">
+                                <img
+                                  src="https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&amp;fit=crop&amp;w=1200&amp;q=85"
+                                  alt="Novidades no Piso 1" loading="lazy">
+                                <span class="store-feed-tag">LANÇAMENTO</span>
+                              </div>
+
+                              <div class="store-feed-content">
+                                <h3 class="store-feed-post-title">Novidades no Piso 1</h3>
+                                <p class="store-feed-description">Venha conferir as novidades da coleção e encontre seu próximo look
+                                  na Loja Gruplace.</p>
+                                <div class="store-feed-product">
+                                  
+                                  <span class="store-feed-price">A partir de R$ 279</span>
+                                </div>
+                                
+                              </div>
+
+                            </article>
+
+                          </div>
+
+
+
+
+<div class="launch-section-title" style="margin-top: 24px; margin-bottom: 14px;">
+    <h2 class="section-title" style="margin: 0;">Nova Coleção</h2>
+</div>
+
+<div class="launch-row launch-row--summary">
+
+                            <article class="launch-card launch-card--summary">
+
+                              <span class="launch-card__tag">
+                                Lançamento
+                              </span>
+
+                              <h3 class="launch-card__title">
+                                Coleção Primavera / Verão
+                              </h3>
+
+                              <p class="launch-card__description">
+                                Conheça as peças recém-chegadas à Loja Gruplace e descubra as novidades disponíveis no Piso 1.
+                              </p>
+
+                            </article>
+
+                            <article class="launch-card launch-card--summary">
+
+                              <span class="launch-card__tag">
+                                Lançamento
+                              </span>
+
+                              <h3 class="launch-card__title">
+                                Linha Essenciais
+                              </h3>
+
+                              <p class="launch-card__description">
+                                Descubra os novos básicos da temporada, pensados para acompanhar todos os seus momentos.
+                              </p>
+
+                            </article>
+
+                            <article class="launch-card launch-card--summary">
+
+                              <span class="launch-card__tag">
+                                Lançamento
+                              </span>
+
+                              <h3 class="launch-card__title">
+                                Edição Limitada
+                              </h3>
+
+                              <p class="launch-card__description">
+                                Peças exclusivas acabam de chegar à loja. Garanta seus favoritos antes que saiam de cena.
+                              </p>
+
+                            </article>
+
+                            <article class="launch-card launch-card--summary">
+
+                              <span class="launch-card__tag">
+                                Lançamento
+                              </span>
+
+                              <h3 class="launch-card__title">
+                                Novidades no Piso 1
+                              </h3>
+
+                              <p class="launch-card__description">
+                                Venha conferir as novidades da coleção e encontre seu próximo look na Loja Gruplace.
+                              </p>
+
+                            </article>
+
+                          </div>
+                        </section>
+
+                        <div class="store-feed-toast" role="status" aria-live="polite"></div>
+                    </div>
+
+                    <div data-panel="ofertas" class="stack-6 feed-panel" style="display:none">
+                        <!-- Seção: Ofertas (conteúdo da aba Promoções) -->
+                        <section class="content-section ofertas-promocoes">
+                          
+
+                          
+
+                          <section class="content-section zara-dynamic-offers" style="margin-top:24px">
+  <div class="section-header">
+    <h2 class="section-title">Ofertas cadastradas pela loja</h2>
+  </div>
+  <div id="zara-dynamic-offers" class="store-feed-row"></div>
+</section>
+
+<div class="section-header" style="margin-top:16px; margin-bottom:24px">
+    <h2 class="section-title" id="ofertas-cards">Ofertas</h2>
+    <a href="#" class="section-link">
+        Ver todas <span class="section-link-arrow">→</span>
+    </a>
+</div>
+
+<!-- =============================================
+                               FEED DA LOJA (HORIZONTAL) - promocoes
+                               ============================================= -->
+
+                          <!-- INICIO CARD 1 - promocoes -->
+                          <div class="store-feed-row" style="margin-top:16px">
+
+                            <article class="store-feed-post" data-post-id="ofertas-post-promo">
+
+                              <div class="store-feed-image">
+
+                                <img
+                                  src="https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?auto=format&amp;fit=crop&amp;w=1200&amp;q=85"
+                                  alt="Promoção da loja" loading="lazy">
+
+                                <span class="store-feed-tag">
+                                  PROMOÇÃO
+                                </span>
+
+                              </div>
+
+                              <div class="store-feed-content">
+
+                                <h3 class="store-feed-post-title">
+                                  Últimas peças em estoque - promocoes
+                                </h3>
+
+                                <p class="store-feed-description">
+                                  As peças mais desejadas estão acabando. Garanta seus favoritos antes que o estoque termine.
+                                </p>
+
+                                <div class="store-feed-product">
+
+                                  
+
+                                  <span class="store-feed-price">
+                                    <s>R$ 189</s> por R$ 149
+                                  </span>
+
+                                </div>
+
+                                
+
+                              </div>
+
+                            </article>
+
+                            <!-- INICIO CARD 2 - promocoes -->
+                            <article class="store-feed-post" data-post-id="ofertas-post-lancamento">
+
+                              <div class="store-feed-image">
+
+                                <img
+                                  src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&amp;w=800&amp;auto=format&amp;fit=crop"
+                                  alt="Conjunto Manga Longa">
+
+                                <span class="store-feed-tag">
+                                  OFERTA
+                                </span>
+
+                              </div>
+
+                              <div class="store-feed-content">
+
+                                <h3 class="store-feed-post-title">Conjunto Manga Longa</h3>
+
+                                <p class="store-feed-description">Renove seu visual com este lindo conjunto amarelo! Uma combinação de estilo, conforto e elegância para diversas ocasiões.</p>
+
+                                <div class="store-feed-product">
+    
+    <span class="store-feed-price">
+        <s>R$ 169,00</s>
+        R$ 135,00
+        <strong>20% OFF</strong>
+    </span>
+</div>
+
+                                
+
+                              </div>
+
+                            </article>
+
+                            <!-- INICIO CARD 3 - promocoes -->
+                            <article class="store-feed-post" data-post-id="ofertas-post-novidades">
+
+                              <div class="store-feed-image">
+
+                                <img
+                                  src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&amp;fit=crop&amp;w=1200&amp;q=85"
+                                  alt="Novidades da loja" loading="lazy">
+
+                                <span class="store-feed-tag">
+                                  PROMOÇÃO
+                                </span>
+
+                              </div>
+
+                              <div class="store-feed-content">
+
+                                <h3 class="store-feed-post-title">
+                                  Preço especial por tempo limitado
+                                </h3>
+
+                                <p class="store-feed-description">
+                                  Escolha seus favoritos da coleção com uma condição especial. Aproveite enquanto a oferta estiver
+                                  disponível.
+                                </p>
+
+                                <div class="store-feed-product">
+
+                                  
+
+                                  <span class="store-feed-price">
+                                    <s>R$ 250</s> por R$ 189
+
+                                  </span>
+
+                                </div>
+
+                                
+
+                              </div>
+
+                            </article>
+
+                            <!-- INICIO CARD 4 - promocoes -->
+
+                            <article class="store-feed-post" data-post-id="ofertas-post-ultimas-unidades">
+
+                              <div class="store-feed-image">
+
+                                <img
+                                  src="https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?auto=format&amp;fit=crop&amp;w=1200&amp;q=85"
+                                  alt="Últimas unidades da loja" loading="lazy">
+
+                                <span class="store-feed-tag">
+                                  ÚLTIMAS UNIDADES
+                                </span>
+
+                              </div>
+
+                              <div class="store-feed-content">
+
+                                <h3 class="store-feed-post-title">
+                                  Aproveite antes que acabe
+                                </h3>
+
+                                <p class="store-feed-description">
+                                  Itens com estoque limitado e prontos pra sair. Aproveite antes que acabem.
+                                </p>
+
+                                <div class="store-feed-product">
+
+                                  
+
+                                  <span class="store-feed-price">
+                                    <s>R$ 190</s> por R$ 159
+                                  </span>
+
+                                </div>
+
+                                
+
+                              </div>
+
+                            </article>
+
+                          </div>
+
+
+
+
+<div class="promotion-section-title">
+    <h2 class="section-title">Destaques da Semana</h2>
+</div>
+
+<div class="promotion-grid">
+
+                            <article class="promotion-card">
+
+                              <div class="promotion-card__top">
+
+                                <div class="promotion-card__discount">
+                                  30%
+                                </div>
+
+                                <div>
+
+                                  <h3 class="promotion-card__title">
+                                    Coleção Outono
+                                  </h3>
+
+                                  <p class="promotion-card__description">
+                                    Em peças selecionadas
+                                  </p>
+
+                                </div>
+
+                              </div>
+
+                            </article>
+
+                            <article class="promotion-card">
+
+                              <div class="promotion-card__top">
+
+                                <div class="promotion-card__discount">
+                                  2x
+                                </div>
+
+                                <div>
+
+                                  <h3 class="promotion-card__title">
+                                    Pontos em Dobro
+                                  </h3>
+
+                                  <p class="promotion-card__description">
+                                    Para clientes cadastrados
+                                  </p>
+
+                                </div>
+
+                              </div>
+
+                            </article>
+
+                            <article class="promotion-card">
+
+                              <div class="promotion-card__top">
+
+                                <div class="promotion-card__discount">
+                                  40%
+                                </div>
+
+                                <div>
+
+                                  <h3 class="promotion-card__title">
+                                    Selecionados
+                                  </h3>
+
+                                  <p class="promotion-card__description">
+                                    Oferta por tempo limitado
+                                  </p>
+
+                                </div>
+
+                              </div>
+
+                            </article>
+
+                            <article class="promotion-card">
+
+                              <div class="promotion-card__top">
+
+                                <div class="promotion-card__discount">
+                                  NEW
+                                </div>
+
+                                <div>
+
+                                  <h3 class="promotion-card__title">
+                                    Novidades
+                                  </h3>
+
+                                  <p class="promotion-card__description">
+                                    Peças recém-chegadas
+                                  </p>
+
+                                </div>
+
+                              </div>
+
+                            </article>
+
+                          </div>
+                        </section>
+
+                        <div class="store-feed-toast" role="status" aria-live="polite"></div>
+                    </div>
+
+                    <!-- Seção: Fim Ofertas -->
+
+
+
+                    <div data-panel="cupons" class="stack-6" style="display:none">
+                        <section class="content-section">
+                            <div class="section-header">
+                                <h2 class="section-title">Cupons</h2>
+                                <a href="#" class="section-link">
+                                    Ver todos <span class="section-link-arrow">→</span>
+                                </a>
+                            </div>
+
+                            <!-- Cupons demonstrativos Zara -->
+                            <div class="coupon-card">
+                                <div>
+                                    <span class="coupon-brand">ZARA</span>
+                                    <h3 class="coupon-title">15% OFF</h3>
+                                    <p class="coupon-desc">Em compras acima de R$ 300</p>
+                                    <code class="coupon-code" hidden>ZARA15</code>
+                                    <p class="coupon-feedback" aria-live="polite"></p>
+                                </div>
+                                <button class="coupon-btn" type="button" data-coupon-code="ZARA15" aria-expanded="false">
+                                    Ver código
+                                </button>
+                            </div>
+
+                            <div class="coupon-card">
+                                <div>
+                                    <span class="coupon-brand">ZARA</span>
+                                    <h3 class="coupon-title">10% OFF</h3>
+                                    <p class="coupon-desc">Em qualquer item. Válido para clientes cadastrados.</p>
+                                    <code class="coupon-code" hidden>PRIMEIRACOMPRA</code>
+                                    <p class="coupon-feedback" aria-live="polite"></p>
+                                </div>
+                                <button class="coupon-btn" type="button" data-coupon-code="PRIMEIRACOMPRA" aria-expanded="false">
+                                    Ver código
+                                </button>
+                            </div>
+                        </section>
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- ========== TRILHO AUXILIAR (Apenas desktop largo) ========== -->
+        
+
+    </div>
+
+    <!-- ============================================================
+         MENU DE NAVEGAÇÃO INFERIOR (Apenas dispositivos móveis < 1024px)
+         ============================================================ -->
+    <nav class="app-bottom-nav" aria-label="Navegação principal">
+        <!-- Inicio -->
+        <a href="3-inicio-feed.html" class="nav-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10.5 12 3l9 7.5"></path>
+                <path d="M5 9.8V21h14V9.8"></path>
+            </svg>
+            <span class="nav-label">Início</span>
+        </a>
+        <!-- Lojas -->
+        <a href="6-Lojas-categorias.html" class="nav-item nav-item--active">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 9l1.5-5h15L21 9"></path>
+                <path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"></path>
+                <path d="M9 20v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"></path>
+                <path d="M3 9h18"></path>
+            </svg>
+            <span class="nav-label nav-label--active">Lojas</span>
+        </a>
+        <!-- Favoritos -->
+        <a href="9-favoritos.html" class="nav-item">
+            <svg class="nav-icon-lg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+            <span class="nav-label">Favoritos</span>
+        </a>
+        <!-- IA -->
+        
+        <!-- Perfil -->
+        <a href="11-perfil.html" class="nav-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round">
+                <circle cx="12" cy="9" r="3.4"></circle>
+                <path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"></path>
+            </svg>
+            <span class="nav-label">Perfil</span>
+        </a>
+    </nav>
+
+    <!-- Lógica em JavaScript Moderno (ES6+) -->
+    <script src="js/shared/nav-side.js"></script>
+    <script src="js/shared/follow-store.js"></script>
+    <script src="js/pages/store-page.js"></script>
+
+    <!-- JS inline: feed (Ofertas/Novidades: Curtir / Salvar / Compartilhar) e Resgatar cupom (escopado, sem variáveis globais) -->
+    <script>
+        (function () {
+            var panels = document.querySelectorAll('.feed-panel');
+            if (!panels.length) return;
+
+            var LABELS = {
+                like: { off: 'Curtir', on: 'Curtido', key: 'liked' },
+                save: { off: 'Salvar', on: 'Salvo', key: 'saved' },
+                share: { off: 'Compartilhar', on: 'Compartilhado', key: 'shared' }
+            };
+
+            function showToast(toast, msg) {
+                if (!toast) return;
+                toast.textContent = msg;
+                toast.classList.add('is-visible');
+                clearTimeout(toast._t);
+                toast._t = setTimeout(function () { toast.classList.remove('is-visible'); }, 2200);
+            }
+
+            function render(btn, state) {
+                var cfg = LABELS[btn.dataset.postAction];
+                if (!cfg) return;
+                var active = state[cfg.key];
+                btn.classList.toggle('is-active', active);
+                btn.setAttribute('aria-pressed', String(active));
+                btn.querySelector('span').textContent = active ? cfg.on : cfg.off;
+            }
+
+            panels.forEach(function (panel) {
+            var toast = panel.querySelector('.store-feed-toast');
+            panel.querySelectorAll('.store-feed-post').forEach(function (post) {
+                var state = { liked: false, saved: false, shared: false };
+                var titleEl = post.querySelector('.store-feed-post-title');
+                var descEl = post.querySelector('.store-feed-description');
+                var title = (titleEl && titleEl.textContent.trim()) || document.title;
+                var text = (descEl && descEl.textContent.trim()) || '';
+
+                post.querySelectorAll('[data-post-action]').forEach(function (btn) {
+                    render(btn, state);
+
+                    btn.addEventListener('click', async function () {
+                        var action = btn.dataset.postAction;
+                        var cfg = LABELS[action];
+                        if (!cfg) return;
+
+                        if (action === 'like' || action === 'save') {
+                            state[cfg.key] = !state[cfg.key];
+                            render(btn, state);
+                            return;
+                        }
+
+                        // share
+                        btn.classList.remove('share-flash');
+                        void btn.offsetWidth;
+                        btn.classList.add('share-flash');
+
+                        if (state.shared) {
+                            state.shared = false;
+                            render(btn, state);
+                            return;
+                        }
+
+                        var url = window.location.href;
+
+                        if (navigator.share && window.location.protocol !== 'file:') {
+                            await navigator.share({ title: title, text: text, url: url }).catch(function () { });
+                            state.shared = true;
+                            render(btn, state);
+                            return;
+                        }
+
+                        try {
+                            await navigator.clipboard.writeText(url);
+                            showToast(toast, 'Link copiado.');
+                            state.shared = true;
+                            render(btn, state);
+                        } catch (e) {
+                            showToast(toast, 'Copie o endereço desta página para compartilhar.');
+                        }
+                    });
+                });
+            });
+            });
+        })();
+
+
+        // Cupons demonstrativos — página Zara
+        document.querySelectorAll('[data-panel="cupons"] [data-coupon-code]').forEach((button) => {
+            button.addEventListener('click', async () => {
+                const card = button.closest('.coupon-card');
+                const code = card.querySelector('.coupon-code');
+                const feedback = card.querySelector('.coupon-feedback');
+
+                if (code.hidden) {
+                    code.hidden = false;
+                    button.textContent = 'Copiar código';
+                    button.setAttribute('aria-expanded', 'true');
+                    feedback.textContent = 'Código disponível para utilização.';
+                    return;
+                }
+
+                try {
+                    await navigator.clipboard.writeText(button.dataset.couponCode);
+                    feedback.textContent = 'Código copiado!';
+                    button.textContent = 'Copiado';
+                } catch (error) {
+                    feedback.textContent = 'Selecione e copie o código exibido acima.';
+                    button.textContent = 'Copie acima';
+                }
+            });
+        });
+</script>
+
+
+<script>
+(function () {
+  'use strict';
+
+  const KEY = 'gruplace:lojista:ofertas';
+  const STORE_ID = 'loja-zara';
+  const DB_NAME = 'gruplace-lojista';
+  const DB_STORE = 'images';
+  const container = document.getElementById('zara-dynamic-offers');
+
+  if (!container) return;
+
+  let dbPromise;
+  const imageUrls = new Map();
+
+  function openDB() {
+    if (!dbPromise) {
+      dbPromise = new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, 1);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+    return dbPromise;
+  }
+
+  async function getImageUrl(id) {
+    if (!id) return '';
+
+    if (imageUrls.has(id)) return imageUrls.get(id);
+
+    try {
+      const db = await openDB();
+      const item = await new Promise((resolve, reject) => {
+        const request = db.transaction(DB_STORE, 'readonly')
+          .objectStore(DB_STORE).get(id);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+
+      if (!item || !item.blob) return '';
+
+      const url = URL.createObjectURL(item.blob);
+      imageUrls.set(id, url);
+      return url;
+    } catch (error) {
+      console.error('Gruplace: erro ao recuperar imagem:', error);
+      return '';
+    }
+  }
+
+  function money(value) {
+    return Number(value || 0).toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    });
+  }
+
+  function createElement(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  function getActiveOffers() {
+    let offers = [];
+
+    try {
+      offers = JSON.parse(localStorage.getItem(KEY) || '[]');
+    } catch (error) {
+      console.error('Gruplace: erro ao ler ofertas:', error);
+    }
+
+    const now = Date.now();
+
+    const active = offers.filter(offer => {
+      if (offer.storeId !== STORE_ID || offer.archived) return false;
+
+      const start = new Date(offer.start).getTime();
+      const end = new Date(offer.end).getTime();
+
+      return Number.isFinite(start) &&
+        Number.isFinite(end) &&
+        start <= now &&
+        end > now;
+    });
+
+    const position = offer =>
+      offer.orderIndex !== undefined &&
+      offer.orderIndex !== null &&
+      Number.isFinite(Number(offer.orderIndex))
+        ? Number(offer.orderIndex)
+        : Number.MAX_SAFE_INTEGER;
+
+    return active.sort((a, b) => position(a) - position(b));
+  }
+
+  async function render() {
+    const offers = getActiveOffers();
+    container.replaceChildren();
+
+    const section = container.closest('.zara-dynamic-offers');
+    if (section) section.hidden = offers.length === 0;
+
+    for (const offer of offers) {
+      const card = createElement('article', 'store-feed-post');
+      card.dataset.offerId = offer.id;
+
+      const imageBox = createElement('div', 'store-feed-image');
+      const image = document.createElement('img');
+      image.alt = offer.title || 'Oferta Zara';
+      image.loading = 'lazy';
+
+      const tag = createElement('span', 'store-feed-tag', 'OFERTA');
+      imageBox.append(image, tag);
+
+      const content = createElement('div', 'store-feed-content');
+      const title = createElement(
+        'h3', 'store-feed-post-title', offer.title || 'Oferta especial'
+      );
+      const description = createElement(
+        'p', 'store-feed-description', offer.description || ''
+      );
+
+      const productInfo = createElement('div', 'store-feed-product');
+      const price = createElement('div', 'product-price-wrapper');
+      const currentPrice = createElement(
+        'span', 'product-price', money(offer.promo)
+      );
+      price.append(currentPrice);
+
+      if (Number(offer.pct) > 0) {
+        const discount = createElement(
+          'span', 'product-discount', Math.round(offer.pct) + '% OFF'
+        );
+        price.append(discount);
+      }
+
+      if (Number(offer.original) > 0) {
+        const oldPrice = createElement(
+          's', 'product-price-old', money(offer.original)
+        );
+        price.append(oldPrice);
+      }
+
+      productInfo.append(price);
+      content.append(title, description, productInfo);
+      card.append(imageBox, content);
+      container.append(card);
+
+      const cover = offer.cover || {};
+      let imageId = '';
+
+      if (cover.kind === 'upload' || cover.kind === 'library') {
+        imageId = cover.id;
+      } else if (cover.kind === 'product') {
+        imageId = cover.imgId;
+      }
+
+      const imageUrl = cover.url && !cover.url.startsWith('blob:')
+        ? cover.url
+        : await getImageUrl(imageId);
+
+      if (imageUrl) image.src = imageUrl;
+      else imageBox.classList.add('image-unavailable');
+    }
+  }
+
+  function refresh() {
+    render().catch(error =>
+      console.error('Gruplace: erro ao atualizar ofertas Zara:', error)
+    );
+  }
+
+  window.addEventListener('storage', event => {
+    if (!event.key || event.key === KEY) refresh();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refresh();
+  });
+
+  window.addEventListener('focus', refresh);
+
+  refresh();
+  setInterval(refresh, 30000);
+})();
+</script>
+
+
+<script>
+/* INTEGRAÇÃO DE PUBLICAÇÕES DO PAINEL — ZARA */
+(function () {
+  'use strict';
+
+  const KEY = 'gruplace:lojista:novidades';
+  const STORE_ID = 'loja-zara';
+  const DB_NAME = 'gruplace-lojista';
+  const DB_STORE = 'images';
+  const container = document.getElementById('zara-dynamic-news');
+
+  if (!container) return;
+
+  function createElement(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  const heading = container.previousElementSibling;
+  const imageUrls = new Map();
+  let dbPromise = null;
+  let renderVersion = 0;
+
+  function openDB() {
+    if (!dbPromise) {
+      dbPromise = new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, 1);
+
+        request.onupgradeneeded = () => {
+          if (!request.result.objectStoreNames.contains(DB_STORE)) {
+            request.result.createObjectStore(DB_STORE, { keyPath: 'id' });
+          }
+        };
+
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+    return dbPromise;
+  }
+
+  async function getImageUrl(id) {
+    if (!id) return '';
+    if (imageUrls.has(id)) return imageUrls.get(id);
+
+    const db = await openDB();
+
+    const item = await new Promise((resolve, reject) => {
+      const request = db.transaction(DB_STORE, 'readonly')
+        .objectStore(DB_STORE).get(id);
+
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+
+    if (!item || !item.blob) return '';
+
+    const url = URL.createObjectURL(item.blob);
+    imageUrls.set(id, url);
+    return url;
+  }
+
+  function getPublishedNews() {
+    let rows = [];
+
+    try {
+      rows = JSON.parse(localStorage.getItem(KEY) || '[]');
+    } catch (error) {
+      console.error('Gruplace: erro ao ler publicações:', error);
+      return [];
+    }
+
+    const now = Date.now();
+
+    return rows.filter(post => {
+      // Publicar também registros agendados cuja data já chegou.
+      if (!['published', 'scheduled'].includes(post.saved)) return false;
+
+      const publicationDate = new Date(post.publishAt).getTime();
+      if (!Number.isFinite(publicationDate) || publicationDate > now) {
+        return false;
+      }
+
+      if (post.storeId && post.storeId !== STORE_ID) return false;
+
+      if (!post.storeId && post.storeName &&
+          post.storeName.trim().toLowerCase() !== 'zara') {
+        return false;
+      }
+
+      if (post.category === 'eventos' && post.event) {
+        const event = post.event;
+
+        if (event.situation === 'cancelado' ||
+            event.situation === 'encerrado') return false;
+
+        if (event.date) {
+          const end = new Date(
+            `${event.date}T${event.end || event.start || '23:59'}`
+          ).getTime();
+
+          if (Number.isFinite(end) && end < now) return false;
+        }
+      }
+
+      return true;
+    }).sort((a, b) => {
+      const ap = a.position !== undefined && a.position !== null &&
+        Number.isFinite(Number(a.position)) ? Number(a.position) : Number.MAX_SAFE_INTEGER;
+      const bp = b.position !== undefined && b.position !== null &&
+        Number.isFinite(Number(b.position)) ? Number(b.position) : Number.MAX_SAFE_INTEGER;
+
+      return ap - bp ||
+        new Date(b.publishAt).getTime() - new Date(a.publishAt).getTime();
+    });
+  }
+
+  const TAGS = {
+    produtos: 'NOVIDADE',
+    colecoes: 'COLEÇÃO',
+    reposicao: 'REPOSIÇÃO',
+    marcas: 'MARCA',
+    eventos: 'EVENTO',
+    institucional: 'LOJA'
+  };
+
+  function createCard(post) {
+    const card = document.createElement('article');
+    card.className = 'store-feed-post launch-card';
+    card.dataset.newsId = post.id;
+
+    const imageBox = document.createElement('div');
+    imageBox.className = 'store-feed-image';
+
+    const tag = document.createElement('span');
+    tag.className = 'store-feed-tag';
+    tag.textContent = TAGS[post.category] || 'NOVIDADE';
+    imageBox.appendChild(tag);
+
+    const content = document.createElement('div');
+    content.className = 'store-feed-content';
+
+    const title = document.createElement('h3');
+    title.className = 'store-feed-post-title';
+    title.textContent = post.title || 'Novidade da loja';
+
+    const description = document.createElement('p');
+    description.className = 'store-feed-description';
+    description.textContent = post.description || '';
+
+    content.append(title, description);
+
+      if (post.commercialInfo) {
+        const productInfo = createElement('div', 'store-feed-product');
+        const priceInfo = createElement(
+          'span', 'store-feed-price', post.commercialInfo
+        );
+        productInfo.appendChild(priceInfo);
+        content.appendChild(productInfo);
+      }
+
+    if (post.category === 'eventos' && post.event) {
+      const event = post.event;
+      const info = document.createElement('div');
+      info.className = 'store-feed-event-info';
+
+      if (event.date) {
+        const date = document.createElement('span');
+        date.textContent = 'Data: ' +
+          event.date.split('-').reverse().join('/') +
+          (event.start ? ' · ' + event.start : '') +
+          (event.end ? '–' + event.end : '');
+        info.appendChild(date);
+      }
+
+      if (event.location) {
+        const location = document.createElement('span');
+        location.textContent = 'Local: ' + event.location;
+        info.appendChild(location);
+      }
+
+      if (info.childNodes.length) content.appendChild(info);
+    }
+
+    if (post.cta && post.cta.label && post.cta.url) {
+      try {
+        const url = new URL(post.cta.url, window.location.href);
+
+        if (url.protocol === 'http:' || url.protocol === 'https:') {
+          const link = document.createElement('a');
+          link.className = 'store-feed-publication-cta';
+          link.href = url.href;
+          link.textContent = post.cta.label;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          content.appendChild(link);
+        }
+      } catch (error) {
+        console.warn('Gruplace: link da publicação inválido.', error);
+      }
+    }
+
+    card.append(imageBox, content);
+    return card;
+  }
+
+  function showPlaceholder(imageBox) {
+    if (imageBox.querySelector('img, video, .news-media-placeholder')) return;
+
+    const placeholder = document.createElement('div');
+    placeholder.className = 'news-media-placeholder';
+
+    const icon = document.createElement('i');
+    icon.className = 'fa-regular fa-image';
+    icon.setAttribute('aria-hidden', 'true');
+
+    placeholder.appendChild(icon);
+    imageBox.appendChild(placeholder);
+  }
+
+  async function fillCardMedia(card, post, version) {
+    const imageBox = card.querySelector('.store-feed-image');
+    const media = post.media;
+
+    if (!media || !media.id) {
+      showPlaceholder(imageBox);
+      return;
+    }
+
+    try {
+      const url = await getImageUrl(media.id);
+
+      if (version !== renderVersion || !card.parentNode) return;
+
+      if (!url) {
+        showPlaceholder(imageBox);
+        return;
+      }
+
+      let element;
+
+      if (media.kind === 'video') {
+        element = document.createElement('video');
+        element.controls = true;
+        element.playsInline = true;
+        element.preload = 'metadata';
+      } else {
+        element = document.createElement('img');
+        element.alt = post.title || 'Imagem da publicação';
+        element.loading = 'eager';
+      }
+
+      element.src = media.kind === 'video' ? url + '#t=0.1' : url;
+      imageBox.insertBefore(element, imageBox.firstChild);
+    } catch (error) {
+      console.error('Gruplace: erro ao recuperar mídia da publicação:', error);
+      showPlaceholder(imageBox);
+    }
+  }
+
+  async function render() {
+    const version = ++renderVersion;
+    const posts = getPublishedNews();
+
+    container.hidden = posts.length === 0;
+    if (heading) heading.hidden = posts.length === 0;
+
+    const fragment = document.createDocumentFragment();
+    const tasks = [];
+
+    posts.forEach(post => {
+      const card = createCard(post);
+      fragment.appendChild(card);
+      tasks.push(fillCardMedia(card, post, version));
+    });
+
+    await Promise.all(tasks);
+
+    if (version !== renderVersion) return;
+
+    container.replaceChildren(fragment);
+  }
+
+  function refresh() {
+    render().catch(error =>
+      console.error('Gruplace: erro ao atualizar Novidades da ZARA:', error)
+    );
+  }
+
+  window.addEventListener('storage', event => {
+    if (!event.key || event.key === KEY) refresh();
+  });
+
+  window.addEventListener('gruplace:news-changed', refresh);
+  window.addEventListener('focus', refresh);
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refresh();
+  });
+
+  refresh();
+  setInterval(refresh, 30000);
+})();
+</script>
+
+</body>
+
+</html>

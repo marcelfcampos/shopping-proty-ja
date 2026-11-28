@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-nav-side="left">
+
+<head>
+    <meta charset="UTF-8">
+    <!-- Aplica o lado do menu antes da renderização (evita o "pulo" da sidebar) -->
+    <script>
+        try {
+            var s = localStorage.getItem('gruplace:navSide');
+            if (s === 'right' || s === 'left') {
+                document.documentElement.setAttribute('data-nav-side', s);
+            }
+        } catch (e) {}
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>gruplace - Lojas</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/shared/base.css">
+    <link rel="stylesheet" href="css/pages/stores.css">
+    <link rel="stylesheet" href="css/shared/bottom-nav.css">
+</head>
+
+<body>
+
+    <!-- ============================================================
+         SHELL PRINCIPAL RESPONSIVO
+         ============================================================ -->
+    <div class="app-shell">
+
+        <!-- ========== BARRA LATERAL (desktop) ========== -->
+        <aside class="app-sidebar" aria-label="Navegação principal">
+
+            <!-- Marca -->
+            <a href="index.html" class="sidebar-brand" aria-label="Voltar para o início">
+                <span class="brand-logo">gp</span>
+                <span class="brand-name">gruplace</span>
+            </a>
+
+            <!-- Navegação -->
+            <nav class="sidebar-nav">
+
+                <!-- Início -->
+                <a href="3-inicio-feed.html" class="sidebar-link">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 10.5 12 3l9 7.5"></path>
+                        <path d="M5 9.8V21h14V9.8"></path>
+                    </svg>
+                    Início
+                </a>
+
+                <!-- Lojas -->
+                <a href="6-Lojas-categorias.html" class="sidebar-link sidebar-link--active">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+                        <path d="M3 9l1.5-5h15L21 9"></path>
+                        <path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"></path>
+                        <path d="M9 20v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"></path>
+                        <path d="M3 9h18"></path>
+                    </svg>
+                    Lojas
+                </a>
+
+                <!-- Favoritos -->
+                <a href="9-favoritos.html" class="sidebar-link">
+                    <svg class="nav-icon-lg" fill="none"
+                        stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                    Favoritos
+                </a>
+
+                <!-- IA Concierge -->
+                
+                <a href="10-IA-encontrei-para-mim.html" class="sidebar-link">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2a10 10 0 1 0 10 10H12V2z"></path>
+                        <path d="M12 12l2.1 12.1"></path>
+                        <path d="M12 12l4.3-8.6"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    IA Concierge
+                </a>
+
+                <!-- Perfil -->
+                <a href="11-perfil.html" class="sidebar-link">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round">
+                        <circle cx="12" cy="9" r="3.4"></circle>
+                        <path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"></path>
+                    </svg>
+                    Perfil
+                </a>
+
+            </nav>
+
+            <!-- Rodapé da sidebar -->
+            <div class="sidebar-footer stack-3">
+                
+            </div>
+
+        </aside>
+
+        <!-- ========== COLUNA PRINCIPAL ========== -->
+        <main class="app-main">
+
+            <!-- CONTEÚDO SCROLLÁVEL -->
+            <div class="main-content stack-6">
+
+                <!-- Título Principal -->
+                <header class="main-header">
+                    <h1 class="page-title">Lojas</h1>
+                </header>
+
+                <!-- Barra de Pesquisa -->
+                <div class="search-wrapper">
+                    <span class="search-icon">
+                        <svg class="search-icon-svg"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </span>
+
+                    <input type="text"
+                        id="search-input"
+                        placeholder="Buscar lojas"
+                        class="search-field">
+                </div>
+
+                <!-- Carrossel / Grid Horizontal de Categorias -->
+                <section>
+                    <div class="category-carousel no-scrollbar">
+
+                        <!-- Todas -->
+        <button class="category-btn" data-category="todas">
+            <div class="category-icon category-icon--selected">
+                <svg class="category-icon-svg"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                </svg>
+            </div>
+            <span class="category-label">Todas</span>
+        </button>
+
+        <!-- Moda -->
+                        <button class="category-btn" data-category="moda">
+                            <div class="category-icon">
+                                <svg class="category-icon-svg"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.47a1 1 0 00.99.84H5v10a2 2 0 002 2h10a2 2 0 002-2V10h1.15a1 1 0 00.99-.84l.58-3.47a2 2 0 00-1.34-2.23z" />
+                                </svg>
+                            </div>
+                            <span class="category-label">Moda</span>
+                        </button>
+
+                        <!-- Beleza -->
+                        <button class="category-btn" data-category="beleza">
+                            <div class="category-icon">
+                                <svg class="category-icon-svg"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                                </svg>
+                            </div>
+                            <span class="category-label">Beleza</span>
+                        </button>
+
+                        <!-- Tecnologia -->
+                        <button class="category-btn" data-category="tecnologia">
+                            <div class="category-icon">
+                                <svg class="category-icon-svg category-icon-svg--fixed-stroke"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke-width="1.5">
+                                    <path stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3">
+                                    </path>
+                                </svg>
+                            </div>
+                            <span class="category-label category-label--truncate">Tecnologia</span>
+                        </button>
+
+                        <!-- Gastronomia -->
+                        <button class="category-btn" data-category="gastronomia">
+                            <div class="category-icon"> 
+                                <svg class="category-icon-svg"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    viewBox="0 0 24 24">
+                                    <path d="M4.5 3v5.5M7.5 3v5.5M10.5 3v5.5M4.5 8.5c0 2.1 1.2 3.3 3 3.3s3-1.2 3-3.3M7.5 11.8V21"/>
+                                    <path d="M19 3c-2.4 0-3.5 3.4-3.5 7.2v1.1c0 .7.5 1.2 1.2 1.2H19V21"/>
+                                </svg>
+                            </div>
+                            <span class="category-label">Gastronomia</span>
+                        </button>
+
+                        <!-- Esportes -->
+                        <button class="category-btn" data-category="esportes">
+                            <div class="category-icon">
+                                <svg class="category-icon-svg"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    viewBox="0 0 24 24">
+                                    <path d="M6.5 6.5v11M4 9v6M9 9v6M17.5 6.5v11M15 9v6M20 9v6M9 12h6"/>
+                                </svg>
+                            </div>
+                            <span class="category-label">Esportes</span>
+                        </button>
+
+                        <!-- Casa -->
+                        <button class="category-btn" data-category="casa">
+                            <div class="category-icon">
+<svg class="category-icon-svg"
+    fill="none" stroke="currentColor" stroke-width="1.8"
+    stroke-linecap="round" stroke-linejoin="round"
+    viewBox="0 0 24 24">
+    <path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/>
+</svg>
+                            </div>
+                            <span class="category-label">Casa</span>
+                        </button>
+
+                        <!-- Games -->
+                        <button class="category-btn" data-category="games">
+                            <div class="category-icon">
+<svg class="category-icon-svg"
+    fill="none" stroke="currentColor" stroke-width="1.8"
+    stroke-linecap="round" stroke-linejoin="round"
+    viewBox="0 0 24 24">
+    <path d="M6 8h12a4 4 0 014 4v5a2 2 0 01-3.2 1.6L15 15H9l-3.8 3.6A2 2 0 012 17v-5a4 4 0 014-4z"/>
+    <path d="M7 11v4M5 13h4M16 12h.01M19 14h.01"/>
+</svg>
+                            </div>
+                            <span class="category-label">Games</span>
+                        </button>
+
+                        <!-- Entretenimento -->
+                        <button class="category-btn" data-category="entretenimento">
+                            <div class="category-icon">
+                                <svg class="category-icon-svg"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
+                                </svg>
+                            </div>
+                            <span class="category-label category-label--truncate">Entretenimento</span>
+                        </button>
+
+                    </div>
+                </section>
+
+                <!-- Seção: Lojas em destaque -->
+                <section class="featured-section stack-3">
+
+                    <h2 class="section-title">Lojas em destaque</h2>
+
+                    <!-- Grid de Lojas -->
+                    <div class="store-grid">
+
+                        <!-- Card 1: ZARA -->
+                        <article class="store-card" data-store="zara">
+                            <div class="store-logo">
+                                <span class="store-logo-text store-logo-text--zara">ZARA</span>
+                            </div>
+
+                            <div class="store-info">
+                                <h3 class="store-name">ZARA</h3>
+                                <p class="store-category">Moda</p>
+                            </div>
+                        </article>
+
+                        <!-- Card 2: Nike -->
+                        <article class="store-card" data-store="nike">
+                            <div class="store-logo">
+                                <img alt="esporte"
+                                    loading="lazy"
+                                    width="40"
+                                    height="40"
+                                    decoding="async"
+                                    data-nimg="1"
+                                    src="assets/img/marcas/logo-nike.svg"
+                                    style="color: transparent;">
+                            </div>
+
+                            <div class="store-info">
+                                <h3 class="store-name">Nike</h3>
+                                <p class="store-category">Esportes</p>
+                            </div>
+                        </article>
+
+                        <!-- Card 3: Sephora -->
+                        <article class="store-card" data-store="sephora">
+                            <div class="store-logo">
+                                <span class="store-logo-text store-logo-text--sephora">S</span>
+                            </div>
+
+                            <div class="store-info">
+                                <h3 class="store-name">Sephora</h3>
+                                <p class="store-category">Beleza</p>
+                            </div>
+                        </article>
+
+                        <!-- Card 4: Renner -->
+                        <article class="store-card" data-store="renner">
+                            <div class="store-logo">
+                                <div class="store-logo-badge store-logo-badge--renner">
+                                    r
+                                </div>
+                            </div>
+
+                            <div class="store-info">
+                                <h3 class="store-name">Renner</h3>
+                                <p class="store-category">Moda</p>
+                            </div>
+                        </article>
+
+                        <!-- Card 5: C&A -->
+                        <article class="store-card" data-store="cea">
+                            <div class="store-logo">
+                                <div class="store-logo-badge store-logo-badge--cea">
+                                    C&A
+                                </div>
+                            </div>
+
+                            <div class="store-info">
+                                <h3 class="store-name">C&A</h3>
+                                <p class="store-category">Moda</p>
+                            </div>
+                        </article>
+
+                        <!-- Card 6: Apple -->
+                        <article class="store-card" data-store="apple">
+                            <div class="store-logo">
+                                <svg class="store-logo-icon"
+                                    viewBox="0 0 24 24"
+                                    fill="currentColor">
+                                    <path
+                                        d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 5.31c.65-.79 1.09-1.89.97-2.99-.94.04-2.08.63-2.75 1.42-.58.67-1.1 1.77-.96 2.84 1.05.08 2.11-.48 2.74-1.27z" />
+                                </svg>
+                            </div>
+
+                            <div class="store-info">
+                                <h3 class="store-name">Apple</h3>
+                                <p class="store-category">Tecnologia</p>
+                            </div>
+                        </article>
+
+                        <!-- Card 7: Adidas -->
+                        <article class="store-card" data-store="adidas">
+                            <div class="store-logo">
+                                <img alt="Adidas"
+                                    loading="lazy"
+                                    width="40"
+                                    height="40"
+                                    decoding="async"
+                                    src="assets/img/marcas/logo-adidas.svg">
+                            </div>
+
+                            <div class="store-info">
+                                <h3 class="store-name">Adidas</h3>
+                                <p class="store-category">Esportes</p>
+                            </div>
+                        </article>
+
+                        <!-- Card 8: Natura -->
+                        <article class="store-card" data-store="natura">
+                            <div class="store-logo">
+                                <img alt="Natura"
+                                    loading="lazy"
+                                    width="40"
+                                    height="40"
+                                    decoding="async"
+                                    src="assets/img/marcas/logo-natura.svg">
+                            </div>
+
+                            <div class="store-info">
+                                <h3 class="store-name">Natura</h3>
+                                <p class="store-category">Beleza</p>
+                            </div>
+                        </article>
+
+                        <!-- Card 9: Madero -->
+                        <article class="store-card" data-store="madero">
+                            <div class="store-logo">
+                                <img alt="Madero"
+                                    loading="lazy"
+                                    width="40"
+                                    height="40"
+                                    decoding="async"
+                                    src="assets/img/marcas/logo-madero.svg">
+                            </div>
+
+                            <div class="store-info">
+                                <h3 class="store-name">Madero</h3>
+                                <p class="store-category">Gastronomia</p>
+                            </div>
+                        </article>
+
+
+                    </div>
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ============================================================
+         MENU DE NAVEGAÇÃO INFERIOR
+         ============================================================ -->
+    <nav class="app-bottom-nav" aria-label="Navegação principal">
+
+        <!-- Início -->
+        <a href="3-inicio-feed.html" class="nav-item">
+            <svg width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M3 10.5 12 3l9 7.5"></path>
+                <path d="M5 9.8V21h14V9.8"></path>
+            </svg>
+
+            <span class="nav-label">Início</span>
+        </a>
+
+        <!-- Lojas (Ativo) -->
+        <a href="6-Lojas-categorias.html" class="nav-item nav-item--active">
+            <svg width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+                <path d="M3 9l1.5-5h15L21 9"></path>
+                <path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"></path>
+                <path d="M9 20v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"></path>
+                <path d="M3 9h18"></path>
+            </svg>
+
+            <span class="nav-label nav-label--active">Lojas</span>
+        </a>
+
+        <!-- Favoritos -->
+        <a href="9-favoritos.html" class="nav-item">
+            <svg class="nav-icon-lg"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24">
+                <path stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+
+            <span class="nav-label">Favoritos</span>
+        </a>
+
+        
+        
+
+        <!-- Perfil -->
+        
+        <a href="10-IA-encontrei-para-mim.html" class="nav-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 2a10 10 0 1 0 10 10H12V2z"></path>
+    <path d="M12 12l2.1 12.1"></path>
+    <path d="M12 12l4.3-8.6"></path>
+    <circle cx="12" cy="12" r="3"></circle>
+</svg>
+            <span class="nav-label">IA Concierge</span>
+        </a>
+<a href="11-perfil.html" class="nav-item">
+            <svg width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round">
+                <circle cx="12" cy="9" r="3.4"></circle>
+                <path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"></path>
+            </svg>
+
+            <span class="nav-label">Perfil</span>
+        </a>
+
+    </nav>
+
+    <!-- ============================================================
+         JAVASCRIPT
+         ============================================================ -->
+    <script src="js/shared/nav-side.js"></script>
+    <script src="js/pages/stores.js"></script>
+
+</body>
+
+</html>

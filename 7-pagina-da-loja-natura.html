@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-nav-side="left">
+<head>
+    <meta charset="UTF-8">
+    <!-- Aplica o lado do menu antes da renderização (evita o "pulo" da sidebar) -->
+    <script>
+        try {
+            var s = localStorage.getItem('gruplace:navSide');
+            if (s === 'right' || s === 'left') {
+                document.documentElement.setAttribute('data-nav-side', s);
+            }
+        } catch (e) {}
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>gruplace - NATURA Detalhes</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/shared/base.css">
+    <link rel="stylesheet" href="css/pages/store-page.css">
+    <link rel="stylesheet" href="css/pages/store-page-zara-standard.css">
+    <link rel="stylesheet" href="css/shared/bottom-nav.css">
+
+
+    <!-- Ícones das redes sociais -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Redes sociais: padrão visual Adidas -->
+    <style>
+        .store-avatar-text {
+            font-size: 1rem;
+        }
+
+        .store-social {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 14px;
+        }
+        .store-social-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
+            border-radius: 50%;
+            background: #f4f5f7;
+            color: #1e1b4b;
+            font-size: 18px;
+            line-height: 1;
+            text-decoration: none;
+            transition: opacity .2s ease, transform .15s ease;
+        }
+        .store-social-link:hover {
+            opacity: .8;
+            transform: translateY(-1px);
+        }
+        .store-social-link:focus-visible {
+            outline: 2px solid #0a66ff;
+            outline-offset: 2px;
+        }
+    </style>
+
+
+</head>
+<body>
+
+    <!-- ============================================================
+         SHELL PRINCIPAL RESPONSIVO
+         ============================================================ -->
+    <div class="app-shell">
+
+        <!-- ========== BARRA LATERAL (desktop) ========== -->
+        <aside class="app-sidebar" aria-label="Navegação principal">
+
+            <!-- Marca -->
+            <a href="index.html" class="sidebar-brand" aria-label="Voltar para o início">
+                <span class="brand-logo">gp</span>
+                <span class="brand-name">gruplace</span>
+            </a>
+
+            <!-- Navegação -->
+            <nav class="sidebar-nav">
+                <a href="3-inicio-feed.html" class="sidebar-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="sidebar-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 10.5 12 3l9 7.5"></path>
+                        <path d="M5 9.8V21h14V9.8"></path>
+                    </svg>
+                    Início
+                </a>
+                <a href="6-Lojas-categorias.html" class="sidebar-link sidebar-link--active">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="sidebar-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9l1.5-5h15L21 9"></path>
+                        <path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"></path>
+                        <path d="M9 20v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"></path>
+                        <path d="M3 9h18"></path>
+                    </svg>
+                    Lojas
+                </a>
+                <a href="9-favoritos.html" class="sidebar-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="sidebar-link-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                    Favoritos
+                </a>
+                
+                <a href="10-IA-encontrei-para-mim.html" class="sidebar-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="sidebar-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2a10 10 0 1 0 10 10H12V2z"></path>
+                        <path d="M12 12l2.1 12.1"></path>
+                        <path d="M12 12l4.3-8.6"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    IA Concierge
+                </a>
+                <a href="11-perfil.html" class="sidebar-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="sidebar-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                        <circle cx="12" cy="9" r="3.4"></circle>
+                        <path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"></path>
+                    </svg>
+                    Perfil
+                </a>
+            </nav>
+
+            <!-- Rodapé da sidebar (alternar posição) -->
+            <div class="sidebar-footer">
+                
+            </div>
+        </aside>
+
+        <!-- ========== COLUNA PRINCIPAL (Detalhes da Loja) ========== -->
+        <main class="app-main">
+
+            <!-- CABEÇALHO / CAPA DA LOJA -->
+            <header class="store-cover">
+                <!-- Imagem de Capa -->
+                <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&auto=format&fit=crop&q=80" alt="Capa Loja Natura" class="store-cover-image">
+                <div class="store-cover-gradient"></div>
+
+                <!-- Botão Voltar -->
+                <button class="store-back-btn" aria-label="Voltar">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="store-back-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+            </header>
+
+            <!-- CONTEÚDO PRINCIPAL -->
+            <div class="store-content stack-5">
+
+                <!-- Perfil e Botão Seguir -->
+                <div class="store-profile-row">
+                    <!-- Avatar da Natura -->
+                    <div class="store-avatar">
+                        <span class="store-avatar-text">NATURA</span>
+                    </div>
+                    <!-- Botão Seguir Interativo -->
+                    <button id="btn-follow" class="store-follow-btn">
+                        + Seguir
+                    </button>
+                </div>
+
+                <!-- Informações da Loja -->
+                <div>
+                    <h1 class="store-title">NATURA</h1>
+                    <p class="store-subtitle">Beleza</p>
+                    <div class="store-location">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="store-location-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <span>Piso L1 • Loja 215</span>
+                    </div>
+                </div>
+
+                <!-- Abas de Navegação (Visão geral, Novidades, Ofertas, Cupons) -->
+                <nav class="store-tabs no-scrollbar">
+                    <button class="tab-btn tab-btn--active" data-tab="visao-geral">
+                        Visão geral
+                    </button>
+                    <button class="tab-btn tab-btn--hoverable" data-tab="novidades">
+                        Novidades
+                    </button>
+                    <button class="tab-btn tab-btn--hoverable" data-tab="ofertas">
+                        Ofertas
+                    </button>
+                    <button class="tab-btn tab-btn--hoverable" data-tab="cupons">
+                        Cupons
+                    </button>
+                </nav>
+
+                <!-- CONTEÚDO DA ABA ATIVA -->
+                <div id="tab-content" class="stack-6">
+                    <div data-panel="visao-geral" class="stack-6">
+
+
+
+
+                    <!-- Seção: Sobre a loja -->
+                    <section class="store-about">
+                        <h2 class="section-title store-about-title">Sobre a loja</h2>
+                        <p class="store-about-text">
+                            A Natura é uma marca brasileira de cosméticos e cuidados pessoais, com foco em produtos de origem natural.
+                        </p>
+
+                        <nav class="store-social" aria-label="Redes sociais e site da Natura">
+                            <a class="store-social-link" href="https://www.instagram.com/naturabroficial/" target="_blank" rel="noopener noreferrer" aria-label="Instagram da Natura">
+                                <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+                            </a>
+                            <a class="store-social-link" href="https://www.tiktok.com/@naturabrasiloficial" target="_blank" rel="noopener noreferrer" aria-label="TikTok da Natura">
+                                <i class="fa-brands fa-tiktok" aria-hidden="true"></i>
+                            </a>
+                            <a class="store-social-link" href="https://www.facebook.com/naturabroficial/" target="_blank" rel="noopener noreferrer" aria-label="Facebook da Natura">
+                                <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
+                            </a>
+                            <a class="store-social-link" href="https://www.linkedin.com/company/natura/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn da Natura">
+                                <i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>
+                            </a>
+                            <a class="store-social-link" href="https://www.youtube.com/@natura" target="_blank" rel="noopener noreferrer" aria-label="YouTube da Natura">
+                                <i class="fa-brands fa-youtube" aria-hidden="true"></i>
+                            </a>
+                            <a class="store-social-link" href="https://www.natura.com.br/" target="_blank" rel="noopener noreferrer" aria-label="Site oficial da Natura">
+                                <i class="fa-solid fa-globe" aria-hidden="true"></i>
+                            </a>
+                        </nav>
+                    </section>
+                    </div>
+                    <div data-panel="novidades" class="stack-6 feed-panel" style="display:none">
+
+<section class="content-section">
+    <div class="section-header">
+        <h2 class="section-title">Destaques da loja</h2>
+        <a href="#" class="section-link">
+            Ver todas <span class="section-link-arrow">→</span>
+        </a>
+    </div>
+
+    <div class="launch-row">
+        <article class="store-feed-post launch-card">
+            <div class="store-feed-image">
+                <img src="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=400&auto=format&fit=crop&q=80" alt="Fragrância Essencial Oud">
+                <span class="store-feed-tag">NOVO</span>
+            </div>
+            <div class="store-feed-content">
+                <h3 class="store-feed-post-title">Essencial Oud</h3>
+                <p class="store-feed-description">Uma fragrância intensa e sofisticada, com notas marcantes para momentos especiais.</p>
+                <div class="store-feed-product">
+                    <span class="store-feed-price">R$ 289,90</span>
+                </div>
+            </div>
+        </article>
+
+        <article class="store-feed-post launch-card">
+            <div class="store-feed-image">
+                <img src="https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?w=400&auto=format&fit=crop&q=80" alt="Sérum de cuidado facial">
+                <span class="store-feed-tag">NOVO</span>
+            </div>
+            <div class="store-feed-content">
+                <h3 class="store-feed-post-title">Chronos Sérum</h3>
+                <p class="store-feed-description">Cuidado facial para uma pele com aparência renovada, hidratada e radiante.</p>
+                <div class="store-feed-product">
+                    <span class="store-feed-price">R$ 159,90</span>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</div>
+<div data-panel="ofertas" class="stack-6 feed-panel" style="display:none">
+
+<section class="content-section">
+    <div class="section-header">
+        <h2 class="section-title">Ofertas</h2>
+        <a href="#" class="section-link">
+            Ver todas <span class="section-link-arrow">→</span>
+        </a>
+    </div>
+
+    <div class="store-feed-row">
+        <article class="store-feed-post">
+            <div class="store-feed-image">
+                <img src="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=400&auto=format&fit=crop&q=80" alt="Kit de cuidados Natura Ekos">
+                <span class="store-feed-tag">-21%</span>
+            </div>
+            <div class="store-feed-content">
+                <h3 class="store-feed-post-title">Kit Ekos — cuidados especiais</h3>
+                <p class="store-feed-description">Uma combinação de cuidados corporais inspirados na riqueza da biodiversidade brasileira.</p>
+                <div class="store-feed-product">
+                    <span class="store-feed-price-old">R$ 189,90</span>
+                    <span class="store-feed-price">R$ 149,90</span>
+                </div>
+            </div>
+        </article>
+
+        <article class="store-feed-post">
+            <div class="store-feed-image">
+                <img src="https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?w=400&auto=format&fit=crop&q=80" alt="Hidratante corporal Natura Tododia">
+                <span class="store-feed-tag">-25%</span>
+            </div>
+            <div class="store-feed-content">
+                <h3 class="store-feed-post-title">Tododia — hidratante corporal</h3>
+                <p class="store-feed-description">Hidratação e cuidado diário para deixar a pele macia e perfumada.</p>
+                <div class="store-feed-product">
+                    <span class="store-feed-price-old">R$ 79,90</span>
+                    <span class="store-feed-price">R$ 59,90</span>
+                </div>
+            </div>
+        </article>
+        <article class="store-feed-post">
+            <div class="store-feed-image">
+                <img src="https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=400&amp;auto=format&amp;fit=crop&amp;q=60" alt="Perfume Essencial" loading="lazy">
+                <span class="store-feed-tag">12% OFF</span>
+            </div>
+            <div class="store-feed-content">
+                <h3 class="store-feed-post-title">Perfume Essencial</h3>
+                <p class="store-feed-description">Fragrância da linha Essencial para usar no dia a dia.</p>
+                <div class="store-feed-product">
+                    <span class="store-feed-price-old">R$ 204,43</span>
+                    <span class="store-feed-price">R$ 179,90</span>
+                </div>
+            </div>
+        </article>
+
+    </div>
+</section>
+</div>
+<div data-panel="cupons" class="stack-6" style="display:none">
+<section class="content-section">
+    <div class="section-header">
+        <h2 class="section-title">Cupons</h2>
+        <a href="#" class="section-link">
+            Ver todos <span class="section-link-arrow">→</span>
+        </a>
+    </div>
+
+    <div class="coupon-card">
+        <div>
+            <span class="coupon-brand">NATURA</span>
+            <h3 class="coupon-title">15% OFF</h3>
+            <p class="coupon-desc">Em compras acima de R$ 300,00</p>
+            <p class="coupon-desc">Válido até 30/11/2026</p>
+            <code class="coupon-code" hidden>NATURA15</code>
+            <p class="coupon-feedback" aria-live="polite"></p>
+        </div>
+        <button class="coupon-btn" type="button" data-coupon-code="NATURA15" aria-expanded="false">
+            Ver código
+        </button>
+    </div>
+
+    <div class="coupon-card">
+        <div>
+            <span class="coupon-brand">NATURA</span>
+            <h3 class="coupon-title">10% OFF</h3>
+            <p class="coupon-desc">Em compras acima de R$ 200,00</p>
+            <p class="coupon-desc">Válido até 30/11/2026</p>
+            <code class="coupon-code" hidden>TODODIA10</code>
+            <p class="coupon-feedback" aria-live="polite"></p>
+        </div>
+        <button class="coupon-btn" type="button" data-coupon-code="TODODIA10" aria-expanded="false">
+            Ver código
+        </button>
+    </div>
+</section>
+</div></div>
+
+
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- ========== TRILHO AUXILIAR (Apenas desktop largo) ========== -->
+        
+
+    </div>
+
+    <!-- ============================================================
+         MENU DE NAVEGAÇÃO INFERIOR (Apenas dispositivos móveis < 1024px)
+         ============================================================ -->
+    <nav class="app-bottom-nav" aria-label="Navegação principal">
+        <!-- Inicio -->
+        <a href="3-inicio-feed.html" class="nav-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10.5 12 3l9 7.5"></path>
+                <path d="M5 9.8V21h14V9.8"></path>
+            </svg>
+            <span class="nav-label">Início</span>
+        </a>
+        <!-- Lojas -->
+        <a href="6-Lojas-categorias.html" class="nav-item nav-item--active">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 9l1.5-5h15L21 9"></path>
+                <path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"></path>
+                <path d="M9 20v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"></path>
+                <path d="M3 9h18"></path>
+            </svg>
+            <span class="nav-label nav-label--active">Lojas</span>
+        </a>
+        <!-- Favoritos -->
+        <a href="9-favoritos.html" class="nav-item">
+            <svg class="nav-icon-lg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+            <span class="nav-label">Favoritos</span>
+        </a>
+        <!-- IA -->
+        
+        <!-- Perfil -->
+        <a href="11-perfil.html" class="nav-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round">
+                <circle cx="12" cy="9" r="3.4"></circle>
+                <path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"></path>
+            </svg>
+            <span class="nav-label">Perfil</span>
+        </a>
+    </nav>
+
+    <!-- Lógica em JavaScript Moderno (ES6+) -->
+    <script src="js/shared/nav-side.js"></script>
+    <script src="js/shared/follow-store.js"></script>
+    <script src="js/pages/store-page.js"></script>
+
+    <script>
+        // Cupons demonstrativos — página Natura
+        document.querySelectorAll('[data-coupon-code]').forEach((button) => {
+            button.addEventListener('click', async () => {
+                const card = button.closest('.coupon-card');
+                const code = card.querySelector('.coupon-code');
+                const feedback = card.querySelector('.coupon-feedback');
+
+                if (code.hidden) {
+                    code.hidden = false;
+                    button.textContent = 'Copiar código';
+                    button.setAttribute('aria-expanded', 'true');
+                    feedback.textContent = 'Código disponível para utilização.';
+                    return;
+                }
+
+                try {
+                    await navigator.clipboard.writeText(button.dataset.couponCode);
+                    feedback.textContent = 'Código copiado!';
+                    button.textContent = 'Copiado';
+                } catch (error) {
+                    feedback.textContent = 'Selecione e copie o código exibido acima.';
+                    button.textContent = 'Copie acima';
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

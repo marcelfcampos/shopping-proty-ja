@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gruplace - Interesses</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: #f4f5f7;
+      color: #333333;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 20px 0;
+    }
+
+    .auth-container {
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    .btn-back {
+      background: none;
+      border: none;
+      color: #666666;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 20px;
+      padding: 6px 0;
+      transition: color 0.2s ease;
+    }
+
+    .btn-back:hover {
+      color: #2b56ff;
+    }
+
+    .badge-tag {
+      color: #9b9b9b;
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .main-title {
+      font-size: clamp(1.45rem, 5vw, 1.7rem);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.8px;
+      color: #1a1a1a;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: #9b9b9b;
+      line-height: 1.5;
+      font-weight: 400;
+      margin-bottom: 28px;
+    }
+
+    /* ---- Cards de categoria ---- */
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      padding-bottom: 8px;
+    }
+
+    .category-card {
+      background-color: #f4f5f7;
+      border: 1px solid #dcdcdc;
+      border-radius: 8px;
+      padding: 16px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      color: #1a1a1a;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.1px;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .category-card:hover {
+      background-color: #ececec;
+    }
+
+    .category-card:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(26, 26, 26, 0.25);
+    }
+
+    .category-card>svg {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      color: #1a1a1a;
+      transition: color 0.2s ease;
+    }
+
+    .category-card .label {
+      flex: 1;
+      min-width: 0;
+      line-height: 1.25;
+    }
+
+    /* indicador circular (mesmo padrão dos cards de perfil) */
+    .category-card::after {
+      content: "";
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      border: 1px solid #d4d4d4;
+      border-radius: 50%;
+      background-color: #f6f6f6;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: 80%;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .category-card[aria-pressed="true"] {
+      background-color: #1a1a1a;
+      border-color: #1a1a1a;
+      color: #ffffff;
+    }
+
+    .category-card[aria-pressed="true"]>svg {
+      color: #ffffff;
+    }
+
+    .category-card[aria-pressed="true"]:hover {
+      background-color: #333333;
+      border-color: #333333;
+    }
+
+    .category-card[aria-pressed="true"]::after {
+      background-color: #ffffff;
+      border-color: #ffffff;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1a1a' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+    }
+
+    /* ---- Rodapé fixo com contador e ação ---- */
+    .footer {
+      position: sticky;
+      bottom: 0;
+      background: linear-gradient(to bottom, rgba(244, 245, 247, 0), #f4f5f7 22px);
+      padding: 28px 0 24px;
+      margin-top: 8px;
+    }
+
+    .footer-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: #9b9b9b;
+      margin-bottom: 12px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      border-bottom: 1px solid #bdbdbd;
+      padding: 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #1a1a1a;
+      cursor: pointer;
+      transition: border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .link-btn:hover {
+      border-bottom-color: #1a1a1a;
+    }
+
+    .link-btn[hidden] {
+      display: none;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background-color: #1a1a1a;
+      color: #ffffff;
+      border: none;
+      padding: 20px 0;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 400;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background-color: #333333;
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .skip {
+      text-align: center;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 24px 16px 0;
+      }
+
+      .category-grid {
+        gap: 10px;
+      }
+
+      .category-card {
+        padding: 14px 12px;
+        gap: 10px;
+        font-size: 0.85rem;
+      }
+
+      .category-card>svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      .btn-submit {
+        padding: 18px 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="auth-container">
+    <button id="back" class="btn-back" type="button">&larr; VOLTAR</button>
+
+    <span class="badge-tag">PASSO 2 · INTERESSES</span>
+    <h1 class="main-title">O que desperta<br>sua curiosidade?</h1>
+    <p class="subtitle">Selecione seus interesses para personalizarmos sua experiência no Gruplace.</p>
+
+    <div id="grid" class="category-grid" role="group" aria-label="Categorias de interesse"></div>
+
+    <div class="footer">
+      <div class="footer-info">
+        <span id="count">Nenhuma categoria selecionada</span>
+        <button id="clear" type="button" class="link-btn" hidden>Limpar</button>
+      </div>
+      <button id="continue" type="button" class="btn-submit" disabled>
+        <span>CONTINUAR</span> &rarr;
+      </button>
+      <div class="skip">
+        <button id="skip" type="button" class="link-btn">Pular por agora</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/shared/interests-store.js"></script>
+  <script>
+const ICON = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+
+    const categories = [
+      { name: 'Moda', icon: '<path d="M8 3L3 6l2 4 3-1v11h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z"/>' },
+      { name: 'Beleza', icon: '<path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z"/><path d="M19 15v4M17 17h4"/>' },
+      { name: 'Tecnologia', icon: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18.5h2"/>' },
+      { name: 'Gastronomia', icon: '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 21V3c-2 1.5-3 4-3 7h3"/>' },
+      { name: 'Esportes', icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>' },
+      { name: 'Casa & Decoração', icon: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>' },
+      { name: 'Games', icon: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 12.5h4M9 10.5v4"/><circle cx="15.5" cy="11.5" r=".6"/><circle cx="17.5" cy="14" r=".6"/>' },
+      { name: 'Entretenimento', icon: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/>' },
+      { name: 'Infantil', icon: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="10" r=".6"/><circle cx="15" cy="10" r=".6"/>' },
+      { name: 'Acessórios', icon: '<circle cx="7" cy="14" r="3.5"/><circle cx="17" cy="14" r="3.5"/><path d="M10.5 14h3M3.5 14L5 8M20.5 14L19 8"/>' },
+      { name: 'Calçados', icon: '<path d="M3 18h18v-2c0-2-2-3-4-3.5l-3-1-2-3.5-3 2-3 1c-1.5.5-3 1-3 3z"/>' },
+      { name: 'Livros & Papelaria', icon: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M20 17v4H6.5A2.5 2.5 0 0 1 4 18.5"/>' },
+      { name: 'Brinquedos', icon: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>' },
+      { name: 'Pet', icon: '<circle cx="6" cy="11" r="1.8"/><circle cx="10" cy="6.5" r="1.8"/><circle cx="14" cy="6.5" r="1.8"/><circle cx="18" cy="11" r="1.8"/><path d="M12 12.5c-3 0-5.5 3-5.5 5.2 0 1.6 1.4 2.3 3 2 1-.2 1.6-.5 2.5-.5s1.5.3 2.5.5c1.6.3 3-.4 3-2 0-2.2-2.5-5.2-5.5-5.2z"/>' },
+      { name: 'Joias & Relógios', icon: '<rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6l.7-3h4.6L15 6M9 18l.7 3h4.6l.7-3M12 10v2.5l1.5 1"/>' },
+      { name: 'Viagens & Lazer', icon: '<path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>' },
+      { name: 'Presentes', icon: '<rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13"/><path d="M12 8c-2-4-6-3-5 0 .5 1.5 3 1.5 5 0zM12 8c2-4 6-3 5 0-.5 1.5-3 1.5-5 0z"/>' }
+    ];
+
+    const Int = window.GruplaceInterests;
+    const ORIGEM_PERFIL = new URLSearchParams(window.location.search).get('origem') === 'perfil';
+    const slug = name => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const selected = new Set(ORIGEM_PERFIL && Int ? Int.getAll().map(item => item.nome) : []);
+    const grid = document.getElementById('grid');
+    const count = document.getElementById('count');
+    const clearBtn = document.getElementById('clear');
+    const continueBtn = document.getElementById('continue');
+
+    categories.forEach(({ name, icon }) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'category-card';
+      btn.setAttribute('aria-pressed', String(selected.has(name)));
+      btn.dataset.name = name;
+      btn.innerHTML = ICON(icon) + '<span class="label"></span>';
+      btn.querySelector('.label').textContent = name;
+      btn.addEventListener('click', () => toggle(name, btn));
+      if (selected.has(name)) btn.classList.add('is-selected');
+      grid.appendChild(btn);
+    });
+
+    function toggle(name, btn) {
+      const on = !selected.has(name);
+      on ? selected.add(name) : selected.delete(name);
+      btn.setAttribute('aria-pressed', String(on));
+      btn.classList.toggle('is-selected', on);
+      update();
+    }
+
+    function update() {
+      const n = selected.size;
+      count.textContent = n === 0 ? 'Nenhuma categoria selecionada'
+        : n === 1 ? '1 categoria selecionada' : n + ' categorias selecionadas';
+      clearBtn.hidden = n === 0;
+      continueBtn.disabled = n === 0;
+    }
+
+    clearBtn.addEventListener('click', () => {
+      selected.clear();
+      grid.querySelectorAll('.category-card').forEach(b => b.setAttribute('aria-pressed', 'false'));
+      update();
+    });
+
+    continueBtn.addEventListener('click', () => {
+      if (Int) Int.set([...selected].map(nome => ({ id: slug(nome), nome })));
+
+      if (!ORIGEM_PERFIL) {
+        localStorage.setItem('gruplace:primeiroAcessoConcluido', 'true');
+      }
+
+      window.location.href = ORIGEM_PERFIL ? '11-perfil.html' : '3-inicio-feed.html';
+    });
+
+    document.getElementById('back').addEventListener('click', () => {
+      window.location.href = ORIGEM_PERFIL ? '11-perfil.html' : 'index.html';
+    });
+
+    document.getElementById('skip').addEventListener('click', () => {
+      if (!ORIGEM_PERFIL) {
+        localStorage.setItem('gruplace:primeiroAcessoConcluido', 'true');
+      }
+      window.location.href = ORIGEM_PERFIL ? '11-perfil.html' : '3-inicio-feed.html';
+    });
+  </script>
+
+</body>
+
+</html>

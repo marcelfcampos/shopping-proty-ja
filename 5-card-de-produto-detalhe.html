@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-nav-side="left">
+
+<head>
+    <meta charset="UTF-8">
+    <!-- Aplica o lado do menu antes da renderização (evita o "pulo" da sidebar) -->
+    <script>
+        try {
+            var s = localStorage.getItem('gruplace:navSide');
+            if (s === 'right' || s === 'left') {
+                document.documentElement.setAttribute('data-nav-side', s);
+            }
+        } catch (e) {}
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>gruplace - Detalhes do Produto</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/shared/base.css">
+    <link rel="stylesheet" href="css/pages/product-detail.css">
+    <link rel="stylesheet" href="css/shared/bottom-nav.css">
+
+    <!-- Card de produto (réplica do card .product-card--post do feed) -->
+    <style>
+        /* Cards de produto do feed — visual editorial, limpo e leve (referência: card de detalhes do produto).
+           Tinta quase preta, cinzas suaves, linhas finas, rótulos em caixa-alta com espaçamento largo,
+           preço em destaque e CTA sólido. Todo seletor começa em .product-grid, sem afetar Ofertas, rail,
+           sidebar ou header. Alinhamento: mesma largura (célula do grid), mesma altura por linha, mesmos
+           recuos laterais (--pg-pad, que acompanha a largura do card) e preço + botão ancorados no rodapé. */
+        .product-grid {
+            --pg-line: #ececec;
+            --pg-muted: #777777;
+            --pg-text: #171717;
+            --pg-hover: #f5f5f5;
+            --pg-focus: #0a66ff;
+            --pg-pad: clamp(12px, 5.5cqw, 16px);
+            --pg-shadow: 0 1px 2px rgba(23, 23, 23, .03), 0 10px 28px rgba(23, 23, 23, .045);
+        }
+        .product-grid .product-card,
+        .product-grid .product-card *,
+        .product-grid .product-card *::before,
+        .product-grid .product-card *::after { box-sizing: border-box; }
+
+        /* Card: ocupa a célula do grid e estica até a altura da linha */
+        .product-grid .product-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            min-width: 0;
+            max-width: none;
+            padding: 0;
+            overflow: hidden;
+            container-type: inline-size;
+            border: 1px solid var(--pg-line);
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: var(--pg-shadow);
+            color: var(--pg-text);
+            font-family: 'Inter', sans-serif;
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+        }
+        .product-grid .product-card:hover {
+            transform: translateY(-2px);
+            border-color: #e0e0e0;
+            box-shadow: 0 1px 2px rgba(23, 23, 23, .04), 0 16px 36px rgba(23, 23, 23, .075);
+        }
+
+        /* Corpo: cresce para empurrar preço e botão ao rodapé. O card da Zara tem wrappers extras
+           (.product-post-content / .product-post-actions) que se dissolvem para a estrutura ser igual à dos demais. */
+        .product-grid .product-card > div {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            padding-bottom: 0;
+        }
+        .product-grid .product-card > div > * { flex: 0 0 auto; }
+        .product-grid .product-card .product-post-content,
+        .product-grid .product-card .product-post-actions { display: contents; }
+
+        /* Imagem + selo de promoção */
+        .product-grid .product-card .product-image-wrapper {
+            position: relative;
+            height: auto;
+            margin: 0;
+            padding: 0;
+            aspect-ratio: 1 / 1;
+            overflow: hidden;
+            border-radius: 0;
+            background: #eeeae6;
+        }
+        .product-grid .product-card .product-image {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .6s cubic-bezier(.2, .7, .2, 1);
+        }
+        .product-grid .product-card:hover .product-image { transform: scale(1.03); }
+        .product-grid .product-card .product-promo-tag {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            min-height: 24px;
+            padding: 0 10px;
+            border: 0;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, .94);
+            color: var(--pg-text);
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: .14em;
+            box-shadow: none;
+        }
+
+        /* Favoritar — posição e ícone originais, acabamento no padrão da tag */
+        .product-grid .product-card .favorite-button {
+            z-index: 2;
+            display: grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, .65);
+            border-radius: 50%;
+            box-shadow: 0 3px 10px rgba(17, 17, 17, .08);
+            cursor: pointer;
+        }
+        .product-grid .product-card .favorite-button:not(.is-active):not(.active):not(.favorited):not(.is-favorite):not([aria-pressed="true"]) {
+            background: rgba(255, 255, 255, .92);
+        }
+        .product-grid .product-card .favorite-icon { width: 16px; height: 16px; }
+
+        /* Selo PROMOÇÃO (esquerda) e favorito (direita) na mesma linha sobre a imagem:
+           selo em top:10px com 24px de altura -> centro a 22px; botão de 32px em top:6px tem o mesmo centro. */
+        .product-grid .product-card .favorite-button {
+            position: absolute;
+            top: 6px;
+            right: 10px;
+            bottom: auto;
+            left: auto;
+            margin: 0;
+        }
+
+        /* Favoritar — desmarcado: contorno preto e fundo branco */
+        .product-grid .product-card .favorite-button { background: #fff; }
+        .product-grid .product-card .favorite-button .favorite-icon,
+        .product-grid .product-card .favorite-button .favorite-icon path {
+            fill: #fff;
+            stroke: #000;
+            stroke-width: 2;
+            stroke-linejoin: round;
+        }
+
+        /* Favoritar — selecionado: preenchimento preto */
+        .product-grid .product-card .favorite-button.is-active,
+        .product-grid .product-card .favorite-button.active,
+        .product-grid .product-card .favorite-button.favorited,
+        .product-grid .product-card .favorite-button.is-favorite,
+        .product-grid .product-card .favorite-button[aria-pressed="true"] { background: #fff; }
+        .product-grid .product-card .favorite-button.is-active .favorite-icon,
+        .product-grid .product-card .favorite-button.active .favorite-icon,
+        .product-grid .product-card .favorite-button.favorited .favorite-icon,
+        .product-grid .product-card .favorite-button.is-favorite .favorite-icon,
+        .product-grid .product-card .favorite-button[aria-pressed="true"] .favorite-icon,
+        .product-grid .product-card .favorite-button.is-active .favorite-icon path,
+        .product-grid .product-card .favorite-button.active .favorite-icon path,
+        .product-grid .product-card .favorite-button.favorited .favorite-icon path,
+        .product-grid .product-card .favorite-button.is-favorite .favorite-icon path,
+        .product-grid .product-card .favorite-button[aria-pressed="true"] .favorite-icon path {
+            fill: #000;
+            stroke: #000;
+        }
+
+        /* Loja + Seguir */
+        .product-grid .product-card .product-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-height: 44px;
+            margin: 0;
+            padding: var(--pg-pad) var(--pg-pad) 0;
+        }
+        .product-grid .product-card .product-brand {
+            flex: 1 1 auto;
+            min-width: 0;
+            margin: 0;
+            color: var(--pg-text);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+        .product-grid .product-card .follow-button {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            min-height: 28px;
+            padding: 0 11px;
+            border-radius: 50px;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: .01em;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background .18s ease, color .18s ease;
+        }
+        .product-grid .product-card .follow-button:not(.is-following):not(.following):not(.is-active):not(.active):not([aria-pressed="true"]) {
+            border: 1px solid var(--pg-text);
+            background: #fff;
+            color: var(--pg-text);
+        }
+        .product-grid .product-card .follow-button:not(.is-following):not(.following):not(.is-active):not(.active):not([aria-pressed="true"]):hover {
+            background: var(--pg-hover);
+            color: var(--pg-text);
+        }
+
+        /* Nome e descrição: sempre reservam 2 linhas, para o que vem abaixo ficar na mesma posição */
+        .product-grid .product-card .product-title,
+        .product-grid .product-card .product-card-desc {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            padding: 0;
+        }
+        .product-grid .product-card .product-title {
+            margin: 4px var(--pg-pad) 0;
+            min-height: calc(2 * 1.3em);
+            color: var(--pg-text);
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.3;
+            letter-spacing: -.02em;
+        }
+        .product-grid .product-card .product-card-desc {
+            margin: 6px var(--pg-pad) 0;
+            min-height: calc(2 * 1.5em);
+            color: var(--pg-muted);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        /* Selo (ex.: "Novo lançamento"): fica entre a descrição e o preço, sem deslocar o preço */
+        .product-grid .product-card .product-badge {
+            order: 1;
+            align-self: flex-start;
+            display: inline-flex;
+            align-items: center;
+            min-height: 22px;
+            margin: 10px var(--pg-pad) 0;
+            padding: 0 8px;
+            border: 1px solid #ededed;
+            border-radius: 2px;
+            background: #fafafa;
+            color: #555;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+        }
+
+        /* Preço: linha 1 = preço atual em destaque + desconto; linha 2 = preço original riscado.
+           Ancorado no rodapé do corpo. A fonte acompanha a largura do card para a linha 1 não quebrar. */
+        .product-grid .product-card .product-price-wrapper {
+            order: 2;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2px 8px;
+            margin: auto var(--pg-pad) 0;
+            padding: 14px 0 0;
+            border: 0;
+            background: none;
+            color: var(--pg-text);
+            line-height: 1.2;
+        }
+        .product-grid .product-card .product-price-wrapper::after { content: ''; order: 2; flex: 0 0 100%; height: 0; }
+        .product-grid .product-card .product-post-price { display: contents; }
+        .product-grid .product-card .product-price {
+            order: 0;
+            color: var(--pg-text);
+            font-size: clamp(15px, 8cqw, 20px);
+            font-weight: 600;
+            letter-spacing: -.03em;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+        .product-grid .product-card .product-discount {
+            order: 1;
+            display: inline-flex;
+            align-items: center;
+            min-height: 20px;
+            margin: 0;
+            padding: 0 7px;
+            border: 0;
+            border-radius: 2px;
+            background: var(--pg-text);
+            color: #fff;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: .04em;
+            white-space: nowrap;
+        }
+        .product-grid .product-card .product-price-old {
+            order: 3;
+            color: #929292;
+            font-size: 11px;
+            font-weight: 400;
+            line-height: 1.3;
+            text-decoration: line-through;
+            white-space: nowrap;
+        }
+
+        /* Ver na loja — CTA sólido, mesma barra em todos os cards */
+        .product-grid .product-card .view-store-button,
+        .product-grid .product-card .view-store-button.view-store-button-spaced {
+            order: 3;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            align-self: stretch;
+            width: auto;
+            min-height: 40px;
+            margin: 14px var(--pg-pad) var(--pg-pad);
+            padding: 0 12px;
+            border: 1px solid #e8e8e8;
+            border-radius: 3px;
+            background: #f4f5f7;
+            color: #171717;
+            font: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .03em;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background .2s ease, transform .2s ease;
+        }
+        .product-grid .product-card .view-store-button:hover { background: #eceef1; border-color: #dedede; color: #171717; transform: translateY(-1px); }
+        .product-grid .product-card .view-store-button:active { transform: translateY(0); }
+
+        /* Cards estreitos (grid de 2 colunas no celular): compacta sem perder hierarquia */
+        @container (max-width: 200px) {
+            .product-grid .product-card .product-brand { letter-spacing: .06em; }
+            .product-grid .product-card .follow-button { padding: 0 8px; }
+            .product-grid .product-card .product-title { font-size: 13px; }
+            .product-grid .product-card .view-store-button,
+            .product-grid .product-card .view-store-button.view-store-button-spaced { min-height: 38px; font-size: 10.5px; }
+        }
+
+        /* Foco visível */
+        .product-grid .product-card .favorite-button:focus-visible,
+        .product-grid .product-card .follow-button:focus-visible,
+        .product-grid .product-card .view-store-button:focus-visible {
+            outline: 2px solid var(--pg-focus);
+            outline-offset: -2px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .product-grid .product-card,
+            .product-grid .product-card .product-image { transition: none; }
+            .product-grid .product-card:hover,
+            .product-grid .product-card:hover .product-image { transform: none; }
+        }
+        /* ---- Adaptação para a página de detalhe (não altera as regras acima) ----
+           O card ocupa a célula única centralizada; mesma largura útil de um card do feed em telas largas,
+           e se ajusta à largura disponível em telas estreitas. */
+        .product-card-stage {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            padding: max(16px, env(safe-area-inset-top)) 16px 16px;
+            box-sizing: border-box;
+        }
+        .product-card-stage .product-grid {
+            display: block;
+            width: 100%;
+            max-width: 360px;
+            min-width: 0;
+        }
+        /* Compartilhar na linha da loja (no lugar do + Seguir), alinhado à direita.
+           A linha tem min-height de 44px, então a altura do card não muda. */
+        .product-grid .product-card .product-header-row .footer-action-button {
+            flex: 0 0 auto;
+            display: inline-grid;
+            place-items: center;
+            width: 28px;
+            height: 28px;
+            min-height: 0;
+            margin: 0 0 0 auto;
+            padding: 0;
+            border: 1px solid var(--pg-line);
+            border-radius: 50%;
+            background: #fff;
+            color: var(--pg-text);
+            cursor: pointer;
+            transition: background .18s ease, border-color .18s ease;
+        }
+        .product-grid .product-card .product-header-row .footer-action-button:hover {
+            background: var(--pg-hover);
+            border-color: #dcdcdc;
+        }
+        .product-grid .product-card .product-header-row .footer-action-button:focus-visible {
+            outline: 2px solid var(--pg-focus);
+            outline-offset: 2px;
+        }
+        .product-grid .product-card .product-header-row .footer-action-icon {
+            width: 15px;
+            height: 15px;
+            margin: 0;
+            color: inherit;
+        }
+        /* Rótulo só para leitores de tela (o botão é apenas o ícone) */
+        .product-grid .product-card .product-header-row .footer-action-label {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            padding: 0;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Botão Voltar: ocupa o lugar do antigo favorito (canto superior direito da imagem).
+           Mesma faixa do favorito (top 6px, altura 32px, right 10px), então o centro vertical coincide
+           com o selo PROMOÇÃO qualquer que seja o tamanho do botão. */
+        .product-grid .product-card .product-card-back {
+            position: absolute;
+            top: 6px;
+            right: 10px;
+            z-index: 2;
+            /* neutraliza a regra do feed ".product-card > div" (coluna flex que cresce) */
+            flex: 0 0 auto;
+            flex-direction: row;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            height: 32px;
+            padding: 0;
+        }
+        /* Aparência padrão do botão: só vale onde o product-detail.css não definir (:where = especificidade 0),
+           então o estilo original de .hero-icon-button prevalece. */
+        :where(.product-card-back .hero-icon-button) {
+            display: inline-grid;
+            place-items: center;
+            flex: 0 0 auto;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            background: #fff;
+            color: #171717;
+            box-shadow: 0 3px 10px rgba(17, 17, 17, .08);
+            cursor: pointer;
+        }
+        :where(.product-card-back .hero-icon-button .icon-md) { width: 24px; height: 24px; }
+        .product-card-back .hero-icon-button:focus-visible { outline: 2px solid #0a66ff; outline-offset: 2px; }
+
+        /* Garante que estilos genéricos da página de detalhe não vazem para o título do card */
+        .product-grid .product-card .product-title { text-align: left; text-transform: none; font-family: inherit; }
+    </style>
+</head>
+
+<body>
+
+    <!-- ============================================================
+         SHELL PRINCIPAL RESPONSIVO
+         ============================================================ -->
+    <div class="app-shell">
+
+        <!-- ========== BARRA LATERAL (desktop) ========== -->
+        <aside class="app-sidebar" aria-label="Navegação principal">
+
+            <!-- Marca -->
+            <a href="index.html" class="sidebar-brand" aria-label="Voltar para o início">
+                <span class="brand-icon">gp</span>
+                <span class="brand-text">gruplace</span>
+            </a>
+
+            <!-- Navegação -->
+            <nav class="sidebar-nav">
+
+                <!-- Início
+                     MESMO SVG DO RODAPÉ/MOBILE -->
+                <a href="3-inicio-feed.html" class="nav-link">
+                    <svg width="20" height="20" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 10.5 12 3l9 7.5"></path>
+                        <path d="M5 9.8V21h14V9.8"></path>
+                    </svg>
+                    Início
+                </a>
+
+                <!-- Lojas
+                     MESMO SVG DO RODAPÉ/MOBILE -->
+                <a href="6-Lojas-categorias.html" class="nav-link">
+                    <svg width="20" height="20" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+                        <path d="M3 9l1.5-5h15L21 9"></path>
+                        <path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"></path>
+                        <path d="M9 20v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"></path>
+                        <path d="M3 9h18"></path>
+                    </svg>
+                    Lojas
+                </a>
+
+                <!-- Favoritos
+                     MESMO SVG DO RODAPÉ/MOBILE -->
+                <a href="9-favoritos.html" class="nav-link">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                        width="20" height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                    Favoritos
+                </a>
+
+                <!-- IA Concierge
+                     MESMO SVG DO RODAPÉ/MOBILE -->
+                
+                <a href="10-IA-encontrei-para-mim.html" class="nav-link">
+                    <svg width="20" height="20" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2a10 10 0 1 0 10 10H12V2z"></path>
+                        <path d="M12 12l2.1 12.1"></path>
+                        <path d="M12 12l4.3-8.6"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    IA Concierge
+                </a>
+
+                <!-- Perfil
+                     MESMO SVG DO RODAPÉ/MOBILE -->
+                <a href="11-perfil.html" class="nav-link">
+                    <svg width="20" height="20" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round">
+                        <circle cx="12" cy="9" r="3.4"></circle>
+                        <path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"></path>
+                    </svg>
+                    Perfil
+                </a>
+
+            </nav>
+
+            <!-- Rodapé da sidebar (alternar posição) -->
+            <div class="sidebar-footer">
+                
+            </div>
+        </aside>
+
+        <!-- ========== COLUNA PRINCIPAL (Detalhes do Produto) ========== -->
+        <main class="app-main">
+
+            <!-- CARD DE PRODUTO — mesmo design do card .product-card--post (Zara) do feed -->
+            <div class="product-card-stage">
+                <div class="product-grid">
+
+                    <article class="product-card product-card--post">
+                        <div class="product-card-back">
+                            <button type="button" id="btn-back" class="hero-icon-button" aria-label="Voltar">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="icon-md" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="product-post-body">
+                            <div class="product-image-wrapper">
+                                <img id="product-img"
+                                    src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=800&auto=format&fit=crop"
+                                    alt="Look Nova Coleção" loading="lazy" class="product-image">
+                                <span class="product-promo-tag">PROMOÇÃO</span>
+                            </div>
+
+                            <div class="product-post-content">
+                                <div class="product-header-row">
+                                    <span class="product-brand truncate-text">Zara</span>
+                                    <button type="button" id="btn-footer-share" class="footer-action-button" aria-label="Compartilhar">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon-md footer-action-icon" fill="none"
+                                            viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                                        </svg>
+                                        <span class="footer-action-label">Compartilhar</span>
+                                    </button>
+                                </div>
+
+                                <h1 class="product-title">Jaqueta jeans oversized</h1>
+
+                                <p class="product-card-desc">Modelagem oversized em jeans, versátil para compor diferentes looks.</p>
+
+                                <div class="product-price-wrapper">
+                                    <span class="product-post-price"><s class="product-price-old">R$ 365,56</s><span class="product-price">R$ 329,00</span></span>
+                                    <span class="product-discount">10% OFF</span>
+                                </div>
+
+                                <div class="product-post-actions">
+                                    <a class="view-store-button view-store-button-spaced" href="7-pagina-da-loja-zara.html#ofertas">
+                                        Ver na loja &rarr;
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                </div>
+            </div>
+
+        </main>
+
+
+    </div>
+
+    <!-- ============================================================
+         MENU INFERIOR (Apenas dispositivos móveis < 1024px)
+         ============================================================ -->
+    <nav class="app-bottom-nav" aria-label="Navegação principal">
+
+        <!-- Início -->
+        <a href="3-inicio-feed.html" class="bottom-nav-link">
+            <svg width="20" height="20" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10.5 12 3l9 7.5"></path>
+                <path d="M5 9.8V21h14V9.8"></path>
+            </svg>
+
+            <span class="bottom-nav-label">Início</span>
+        </a>
+
+        <!-- Loja -->
+        <a href="6-Lojas-categorias.html" class="bottom-nav-link">
+            <svg width="20" height="20" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true">
+                <path d="M3 9l1.5-5h15L21 9"></path>
+                <path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"></path>
+                <path d="M9 20v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"></path>
+                <path d="M3 9h18"></path>
+            </svg>
+
+            <span class="bottom-nav-label">Lojas</span>
+        </a>
+
+        <!-- Favoritos -->
+        <a href="9-favoritos.html" class="bottom-nav-link">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                class="bottom-nav-icon"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+
+            <span class="bottom-nav-label">Favoritos</span>
+        </a>
+
+        <!-- IA -->
+        
+
+        <!-- Perfil -->
+        <a href="11-perfil.html" class="bottom-nav-link">
+            <svg width="20" height="20" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round">
+                <circle cx="12" cy="9" r="3.4"></circle>
+                <path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"></path>
+            </svg>
+
+            <span class="bottom-nav-label">Perfil</span>
+        </a>
+
+    </nav>
+
+    <!-- ============================================================
+         JAVASCRIPT
+         ============================================================ -->
+    <script src="js/shared/nav-side.js"></script>
+    <script src="js/pages/product-detail.js"></script>
+    <script>
+        // Botão Voltar → feed
+        (function () {
+            var back = document.getElementById('btn-back');
+            if (back) back.addEventListener('click', function () { window.location.href = '3-inicio-feed.html'; });
+        })();
+    </script>
+
+</body>
+
+</html>

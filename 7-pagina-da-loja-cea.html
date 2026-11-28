@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-nav-side="left">
+<head>
+    <meta charset="UTF-8">
+    <!-- Aplica o lado do menu antes da renderização (evita o "pulo" da sidebar) -->
+    <script>
+        try {
+            var s = localStorage.getItem('gruplace:navSide');
+            if (s === 'right' || s === 'left') {
+                document.documentElement.setAttribute('data-nav-side', s);
+            }
+        } catch (e) {}
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>gruplace - C&amp;A Detalhes</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/shared/base.css">
+    <link rel="stylesheet" href="css/pages/store-page.css">
+    <link rel="stylesheet" href="css/pages/store-page-zara-standard.css">
+    <link rel="stylesheet" href="css/shared/bottom-nav.css">
+
+
+<style>
+/* Redes sociais — exclusivo C&A */
+.store-social {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+}
+.store-social-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    border-radius: 50%;
+    background: #f4f5f7;
+    color: #1e1b4b;
+    font-size: 18px;
+    line-height: 1;
+    text-decoration: none;
+    transition: opacity .2s ease, transform .15s ease;
+}
+.store-social-link:hover {
+    opacity: .8;
+    transform: translateY(-1px);
+}
+.store-social-link:focus-visible {
+    outline: 2px solid #0a66ff;
+    outline-offset: 2px;
+}
+</style>
+
+</head>
+<body>
+
+    <!-- ============================================================
+         SHELL PRINCIPAL RESPONSIVO
+         ============================================================ -->
+    <div class="app-shell">
+
+        <!-- ========== BARRA LATERAL (desktop) ========== -->
+        <aside class="app-sidebar" aria-label="Navegação principal">
+
+            <!-- Marca -->
+            <a href="index.html" class="sidebar-brand" aria-label="Voltar para o início">
+                <span class="brand-logo">gp</span>
+                <span class="brand-name">gruplace</span>
+            </a>
+
+            <!-- Navegação -->
+            <nav class="sidebar-nav">
+                <a href="3-inicio-feed.html" class="sidebar-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="sidebar-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 10.5 12 3l9 7.5"></path>
+                        <path d="M5 9.8V21h14V9.8"></path>
+                    </svg>
+                    Início
+                </a>
+                <a href="6-Lojas-categorias.html" class="sidebar-link sidebar-link--active">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="sidebar-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9l1.5-5h15L21 9"></path>
+                        <path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"></path>
+                        <path d="M9 20v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"></path>
+                        <path d="M3 9h18"></path>
+                    </svg>
+                    Lojas
+                </a>
+                <a href="9-favoritos.html" class="sidebar-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="sidebar-link-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                    Favoritos
+                </a>
+                
+                <a href="10-IA-encontrei-para-mim.html" class="sidebar-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="sidebar-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2a10 10 0 1 0 10 10H12V2z"></path>
+                        <path d="M12 12l2.1 12.1"></path>
+                        <path d="M12 12l4.3-8.6"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    IA Concierge
+                </a>
+                <a href="11-perfil.html" class="sidebar-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="sidebar-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                        <circle cx="12" cy="9" r="3.4"></circle>
+                        <path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"></path>
+                    </svg>
+                    Perfil
+                </a>
+            </nav>
+
+            <!-- Rodapé da sidebar (alternar posição) -->
+            <div class="sidebar-footer">
+                
+            </div>
+        </aside>
+
+        <!-- ========== COLUNA PRINCIPAL (Detalhes da Loja) ========== -->
+        <main class="app-main">
+
+            <!-- CABEÇALHO / CAPA DA LOJA -->
+            <header class="store-cover">
+                <!-- Imagem de Capa -->
+                <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&auto=format&fit=crop&q=80" alt="Capa Loja C&amp;A" class="store-cover-image">
+                <div class="store-cover-gradient"></div>
+
+                <!-- Botão Voltar -->
+                <button class="store-back-btn" aria-label="Voltar">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="store-back-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+            </header>
+
+            <!-- CONTEÚDO PRINCIPAL -->
+            <div class="store-content stack-5">
+
+                <!-- Perfil e Botão Seguir -->
+                <div class="store-profile-row">
+                    <!-- Avatar da C&amp;A -->
+                    <div class="store-avatar">
+                        <span class="store-avatar-text">C&amp;A</span>
+                    </div>
+                    <!-- Botão Seguir Interativo -->
+                    <button id="btn-follow" class="store-follow-btn">
+                        + Seguir
+                    </button>
+                </div>
+
+                <!-- Informações da Loja -->
+                <div>
+                    <h1 class="store-title">C&amp;A</h1>
+                    <p class="store-subtitle">Moda</p>
+                    <div class="store-location">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="store-location-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <span>Piso L1 • Loja 215</span>
+                    </div>
+                </div>
+
+                <!-- Abas de Navegação (Visão geral, Novidades, Ofertas, Cupons) -->
+                <nav class="store-tabs no-scrollbar">
+                    <button class="tab-btn tab-btn--active" data-tab="visao-geral">
+                        Visão geral
+                    </button>
+                    <button class="tab-btn tab-btn--hoverable" data-tab="novidades">
+                        Novidades
+                    </button>
+                    <button class="tab-btn tab-btn--hoverable" data-tab="ofertas">
+                        Ofertas
+                    </button>
+                    <button class="tab-btn tab-btn--hoverable" data-tab="cupons">
+                        Cupons
+                    </button>
+                </nav>
+
+                <!-- CONTEÚDO DA ABA ATIVA -->
+                <div id="tab-content" class="stack-6">
+                    <div data-panel="visao-geral" class="stack-6">
+
+
+                    <!-- Seção: Destaques da Loja (Carrossel / Banner) -->
+
+
+                    <!-- Seção: Sobre a loja -->
+                    <section class="store-about">
+                        <h2 class="section-title store-about-title">Sobre a loja</h2>
+                        <p class="store-about-text">
+                            A C&amp;A é uma varejista de moda que oferece roupas, calçados e acessórios para toda a família.
+                        </p>
+
+                        <!-- Redes sociais e site da loja C&A -->
+                        <nav class="store-social" aria-label="Redes sociais e site da loja">
+                            <a class="store-social-link" href="https://wa.me/" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp da C&A (abre em nova aba)">
+    <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+</a>
+                            <a class="store-social-link" href="https://www.instagram.com/cea_brasil/" target="_blank" rel="noopener noreferrer" aria-label="Instagram da C&A (abre em nova aba)">
+                                <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+                            </a>
+                            <a class="store-social-link" href="https://www.tiktok.com/@cea_brasil" target="_blank" rel="noopener noreferrer" aria-label="TikTok da C&A (abre em nova aba)">
+                                <i class="fa-brands fa-tiktok" aria-hidden="true"></i>
+                            </a>
+                            <a class="store-social-link" href="https://www.cea.com.br/" target="_blank" rel="noopener noreferrer" aria-label="Site da C&A (abre em nova aba)">
+                                <i class="fa-solid fa-globe" aria-hidden="true"></i>
+                            </a>
+                        </nav>
+                    </section>
+                    </div>
+                    <div data-panel="novidades" class="stack-6 feed-panel" style="display:none">
+<section class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Destaques da loja</h2>
+                        <a href="#" class="section-link">
+                            Ver todas <span class="section-link-arrow">→</span>
+                        </a>
+                    </div>
+
+                                        <!-- Cards de Novidades C&A — padrão Adidas -->
+                    <div class="launch-row">
+                        <article class="store-feed-post launch-card">
+                            <div class="store-feed-image">
+                                <img src="https://www.unsortedla.com/oversized-beige-linen-blazer-minimal.jpg"
+                                     alt="Blazer feminino de alfaiataria C&A">
+                                <span class="store-feed-tag">NOVO</span>
+                            </div>
+                            <div class="store-feed-content">
+                                <h3 class="store-feed-post-title">Blazer de alfaiataria feminino</h3>
+                                <p class="store-feed-description">Elegância e versatilidade para compor looks modernos, do trabalho às ocasiões especiais.</p>
+                                <div class="store-feed-product">
+                                    <span class="store-feed-price">R$ 299,90</span>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="store-feed-post launch-card">
+                            <div class="store-feed-image">
+                                <img src="https://nudie.centracdn.net/client/dynamic/images/8427_deb2371834-114679-clean-eileen-casual-blue-01-square-2400.jpg"
+                                     alt="Calça jeans wide leg C&A">
+                                <span class="store-feed-tag">NOVO</span>
+                            </div>
+                            <div class="store-feed-content">
+                                <h3 class="store-feed-post-title">Calça jeans wide leg</h3>
+                                <p class="store-feed-description">Modelagem ampla e confortável para criar combinações despojadas e cheias de estilo.</p>
+                                <div class="store-feed-product">
+                                    <span class="store-feed-price">R$ 179,90</span>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+</section>
+                    </div>
+                    <div data-panel="ofertas" class="stack-6 feed-panel" style="display:none">
+<section class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Ofertas</h2>
+                        <a href="#" class="section-link">
+                            Ver todas <span class="section-link-arrow">→</span>
+                        </a>
+                    </div>
+
+                                        <!-- Cards de Ofertas C&A — padrão Adidas -->
+                    <div class="store-feed-row">
+                        <article class="store-feed-post">
+                            <div class="store-feed-image">
+                                <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=400&auto=format&fit=crop&q=80"
+                                     alt="Vestido midi feminino C&A">
+                                <span class="store-feed-tag">-30%</span>
+                            </div>
+                            <div class="store-feed-content">
+                                <h3 class="store-feed-post-title">Vestido midi casual</h3>
+                                <p class="store-feed-description">Uma peça versátil e elegante, ideal para compor produções leves em diferentes ocasiões.</p>
+                                <div class="store-feed-product">
+                                    <span class="store-feed-price-old">R$ 199,90</span>
+                                    <span class="store-feed-price">R$ 139,90</span>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="store-feed-post">
+                            <div class="store-feed-image">
+                                <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=400&auto=format&fit=crop&q=80"
+                                     alt="Bolsa transversal feminina C&A">
+                                <span class="store-feed-tag">-30%</span>
+                            </div>
+                            <div class="store-feed-content">
+                                <h3 class="store-feed-post-title">Bolsa transversal casual</h3>
+                                <p class="store-feed-description">Praticidade e estilo para acompanhar sua rotina, com espaço para os itens essenciais.</p>
+                                <div class="store-feed-product">
+                                    <span class="store-feed-price-old">R$ 249,90</span>
+                                    <span class="store-feed-price">R$ 174,90</span>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+</section>
+                    </div>
+                    <div data-panel="cupons" class="stack-6" style="display:none">
+<section class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Cupons</h2>
+                        <a href="#" class="section-link">
+                            Ver todos <span class="section-link-arrow">→</span>
+                        </a>
+                    </div>
+
+                    <div class="coupon-grid">
+                        <div class="coupon-card">
+                            <div>
+                                <span class="coupon-brand">C&amp;A</span>
+                                <h3 class="coupon-title">10% OFF</h3>
+                                <p class="coupon-desc">Em compras acima de R$ 199</p>
+                                <p class="cea-coupon-code" hidden>CEA10</p>
+                                <p class="coupon-desc">Válido até 30/11/2026</p>
+                            </div>
+                            <button class="coupon-btn" type="button"
+                                    data-cea-coupon="CEA10">
+                                Ver código
+                            </button>
+                        </div>
+
+                        <div class="coupon-card">
+                            <div>
+                                <span class="coupon-brand">C&amp;A</span>
+                                <h3 class="coupon-title">15% OFF</h3>
+                                <p class="coupon-desc">Em compras acima de R$ 299</p>
+                                <p class="cea-coupon-code" hidden>MODA15</p>
+                                <p class="coupon-desc">Válido até 30/11/2026</p>
+                            </div>
+                            <button class="coupon-btn" type="button"
+                                    data-cea-coupon="MODA15">
+                                Ver código
+                            </button>
+                        </div>
+                    </div>
+                </section>
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- ========== TRILHO AUXILIAR (Apenas desktop largo) ========== -->
+        
+
+    </div>
+
+    <!-- ============================================================
+         MENU DE NAVEGAÇÃO INFERIOR (Apenas dispositivos móveis < 1024px)
+         ============================================================ -->
+    <nav class="app-bottom-nav" aria-label="Navegação principal">
+        <!-- Inicio -->
+        <a href="3-inicio-feed.html" class="nav-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10.5 12 3l9 7.5"></path>
+                <path d="M5 9.8V21h14V9.8"></path>
+            </svg>
+            <span class="nav-label">Início</span>
+        </a>
+        <!-- Lojas -->
+        <a href="6-Lojas-categorias.html" class="nav-item nav-item--active">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 9l1.5-5h15L21 9"></path>
+                <path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"></path>
+                <path d="M9 20v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"></path>
+                <path d="M3 9h18"></path>
+            </svg>
+            <span class="nav-label nav-label--active">Lojas</span>
+        </a>
+        <!-- Favoritos -->
+        <a href="9-favoritos.html" class="nav-item">
+            <svg class="nav-icon-lg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+            <span class="nav-label">Favoritos</span>
+        </a>
+        <!-- IA -->
+        
+        <!-- Perfil -->
+        <a href="11-perfil.html" class="nav-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round">
+                <circle cx="12" cy="9" r="3.4"></circle>
+                <path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"></path>
+            </svg>
+            <span class="nav-label">Perfil</span>
+        </a>
+    </nav>
+
+    <!-- Lógica em JavaScript Moderno (ES6+) -->
+    <script src="js/shared/nav-side.js"></script>
+    <script src="js/shared/follow-store.js"></script>
+    <script src="js/pages/store-page.js"></script>
+    <script>
+    // Interações exclusivas dos cupons C&A
+    document.querySelectorAll("[data-cea-coupon]").forEach(button => {
+        button.addEventListener("click", async () => {
+            const code = button.dataset.ceaCoupon;
+            const card = button.closest(".coupon-card");
+            const codeElement = card.querySelector(".cea-coupon-code");
+
+            if (codeElement.hidden) {
+                codeElement.hidden = false;
+                button.textContent = "Copiar código";
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(code);
+                button.textContent = "Código copiado!";
+            } catch (error) {
+                window.prompt("Copie seu código de desconto:", code);
+            }
+        });
+    });
+    </script>
+
+
+</body>
+</html>
