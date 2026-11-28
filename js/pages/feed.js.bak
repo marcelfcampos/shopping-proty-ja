@@ -1,0 +1,750 @@
+/* ============================================================
+           1. ÍCONES DE NAVEGAÇÃO — fonte única
+           ============================================================ */
+        const NAV_ICONS = {
+            inicio: `            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10.5 12 3l9 7.5"></path>
+                <path d="M5 9.8V21h14V9.8"></path>
+            </svg>`,
+            lojas: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 9l1.5-5h15L21 9"></path>
+                <path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"></path>
+                <path d="M9 20v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"></path>
+                <path d="M3 9h18"></path>
+            </svg>`,
+            favoritos: `<svg xmlns="http://www.w3.org/2000/svg" class="nav-icon-svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>`,
+            ia: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a10 10 0 1 0 10 10H12V2z"></path>
+                <path d="M12 12l2.1 12.1"></path>
+                <path d="M12 12l4.3-8.6"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+            </svg>`,
+            perfil: `<svg xmlns="http://www.w3.org/2000/svg" class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="9" r="3.4"></circle><path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"></path></svg>`
+        };
+        document.querySelectorAll('[data-nav-icon]').forEach(icon => {
+            const name = icon.dataset.navIcon;
+
+            if (NAV_ICONS[name]) {
+                icon.innerHTML = NAV_ICONS[name];
+            }
+        });
+
+        /* ============================================================
+           2. FAVORITAR
+           ============================================================ */
+        const Fav = window.GruplaceFavorites;
+        const dadosDoCard = (card) => {
+            const txt = (sel) => {
+                const el = card.querySelector(sel);
+                return el ? el.textContent.trim() : '';
+            };
+            const imgEl = card.querySelector('.product-image');
+            const marca = txt('.product-brand');
+            const titulo = txt('.product-title');
+            return {
+                id: Fav.criarId(marca, titulo),
+                marca: marca,
+                titulo: titulo,
+                preco: txt('.product-price'),
+                desconto: txt('.product-discount'),
+                img: imgEl ? (imgEl.getAttribute('src') || '') : '',
+                alt: imgEl ? imgEl.alt : titulo
+            };
+        };
+        const coracoes = [];
+        document.querySelectorAll('article button[aria-label="Favoritar"]').forEach(btn => {
+            const card = btn.closest('article');
+            const svg = btn.querySelector('svg');
+            if (!card || !svg) return;
+            const dados = dadosDoCard(card);
+            const aplicar = (ativo) => {
+                svg.classList.toggle('favorite-icon-filled', ativo);
+                svg.classList.toggle('favorite-icon-empty', !ativo);
+                btn.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+            };
+            aplicar(Fav.has(dados.id));
+            coracoes.push(() => aplicar(Fav.has(dados.id)));
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                aplicar(Fav.toggle(dados));
+            });
+        });
+        Fav.onChange(() => coracoes.forEach(atualizar => atualizar()));
+
+        /* ============================================================
+           3. BOTÃO DE FILTROS
+           ============================================================ */
+        const filterButton = document.querySelector('.filter-button');
+        if (filterButton) {
+            filterButton.addEventListener('click', () => {
+                window.location.href = '4-filtro-do-feed-aberto.html';
+            });
+        }
+
+        /* ============================================================
+           4. AMPLIAR IMAGEM DO PRODUTO — POPUP
+           ============================================================ */
+
+        const popupImagem = document.createElement('div');
+        popupImagem.id = 'gruplace-image-popup';
+        popupImagem.innerHTML = `
+            <button type="button" class="gruplace-image-popup-close" aria-label="Fechar">&times;</button>
+            <img src="" alt="">
+        `;
+
+        const botaoFecharPopup = popupImagem.querySelector('.gruplace-image-popup-close');
+        Object.assign(botaoFecharPopup.style, {
+            position: 'absolute',
+            top: '20px',
+            right: '24px',
+            width: '44px',
+            height: '44px',
+            border: '1px solid rgba(255,255,255,0.5)',
+            borderRadius: '50%',
+            background: 'rgba(0,0,0,0.55)',
+            color: '#ffffff',
+            fontSize: '32px',
+            lineHeight: '1',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: '1'
+        });
+        Object.assign(popupImagem.style, {
+            display: 'none',
+            position: 'fixed',
+            inset: '0',
+            zIndex: '99999',
+            background: 'rgba(0,0,0,0.88)',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '24px',
+            cursor: 'zoom-out'
+        });
+
+        const imagemPopup = popupImagem.querySelector('img');
+        Object.assign(imagemPopup.style, {
+            maxWidth: '95%',
+            maxHeight: '90vh',
+            objectFit: 'contain',
+            borderRadius: '8px',
+            cursor: 'default'
+        });
+
+        const fecharPopup = () => {
+            popupImagem.style.display = 'none';
+            imagemPopup.src = '';
+        };
+
+        popupImagem.querySelector('.gruplace-image-popup-close').addEventListener('click', fecharPopup);
+        popupImagem.addEventListener('click', (e) => {
+            if (e.target === popupImagem) fecharPopup();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') fecharPopup();
+        });
+
+        document.body.appendChild(popupImagem);
+
+        document.querySelectorAll('.product-image-wrapper').forEach(wrapper => {
+            wrapper.style.cursor = 'zoom-in';
+            wrapper.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                const img = wrapper.querySelector('img');
+                if (!img) return;
+
+                imagemPopup.src = img.currentSrc || img.src;
+                imagemPopup.alt = img.alt || 'Imagem ampliada do produto';
+                popupImagem.style.display = 'flex';
+            });
+        });
+
+        /* ============================================================
+           5. VER NA LOJA E SEGUIR — abre a página da marca do card
+           ============================================================ */
+        const LOJAS = {
+            nike:    '7-pagina-da-loja-nike.html',
+            sephora: '7-pagina-da-loja-sephora.html',
+            zara:    '7-pagina-da-loja-zara.html',
+            adidas:  '7-pagina-da-loja-adidas.html',
+            renner:  '7-pagina-da-loja-renner.html',
+            natura:  '7-pagina-da-loja-natura.html',
+        madero:  '7-pagina-da-loja-madero.html'
+        };
+        document.querySelectorAll('.view-store-button').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const card = btn.closest('article');
+                const marcaEl = card && card.querySelector('.product-brand');
+                const marca = marcaEl ? marcaEl.textContent.trim().toLowerCase() : '';
+                if (LOJAS[marca]) {
+                    window.location.href = LOJAS[marca];
+                }
+            });
+        });
+
+        /* ============================================================
+           6. SEGUIR LOJA — alterna "+ Seguir" / "Seguindo" e persiste
+           ============================================================ */
+        (function () {
+            const Follow = window.GruplaceFollow;
+            if (!Follow) return;
+            const atualizadores = [];
+            document.querySelectorAll('.product-card .follow-button').forEach(btn => {
+                const card = btn.closest('.product-card');
+                const marcaEl = card && card.querySelector('.product-brand');
+                if (!marcaEl) return;
+                const nome = marcaEl.textContent.trim();
+                const id = Follow.criarId(nome);
+                const aplicar = () => {
+                    const ativo = Follow.has(id);
+                    btn.textContent = ativo ? 'Seguindo' : '+ Seguir';
+                    btn.classList.toggle('follow-button-active', ativo);
+                    btn.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+                };
+                atualizadores.push(aplicar);
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    Follow.toggle({ id: id, nome: nome });
+                    atualizadores.forEach(fn => fn());
+                });
+            });
+            atualizadores.forEach(fn => fn());
+            Follow.onChange(() => atualizadores.forEach(fn => fn()));
+        })();
+
+/* ============================================================
+   7. OFERTAS DINÂMICAS DO PAINEL DO LOJISTA
+   ============================================================ */
+(function () {
+    const KEY = 'gruplace:lojista:ofertas';
+    const grid = document.querySelector('.product-grid');
+    if (!grid) return;
+
+    const Fav = window.GruplaceFavorites;
+    const Follow = window.GruplaceFollow;
+    const urls = new Map();
+    const cardsClass = 'product-card-dinamico';
+
+    function lerOfertas() {
+        try {
+            return JSON.parse(localStorage.getItem(KEY) || '[]');
+        } catch {
+            return [];
+        }
+    }
+
+    function slug(s) {
+        return String(s || '').normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase().replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '');
+    }
+
+    function dataValida(o) {
+        const agora = new Date();
+        return o.feed === true &&
+            !o.archived &&
+            new Date(o.start) <= agora &&
+            new Date(o.end) >= agora;
+    }
+
+    async function imagemDaOferta(o) {
+        const capa = o.cover || {};
+        if (capa.url) return capa.url;
+
+        const id = capa.id || capa.imgId;
+        if (!id) return '';
+
+        if (urls.has(id)) return urls.get(id);
+
+        try {
+            const db = await new Promise((resolve, reject) => {
+                const req = indexedDB.open('gruplace-lojista');
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+
+            const registro = await new Promise((resolve, reject) => {
+                const req = db.transaction('images', 'readonly')
+                    .objectStore('images').get(id);
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+
+            db.close();
+
+            if (!registro?.blob) return '';
+
+            const url = URL.createObjectURL(registro.blob);
+            urls.set(id, url);
+            return url;
+        } catch (erro) {
+            console.error('Erro ao carregar imagem da oferta:', erro);
+            return '';
+        }
+    }
+
+    function criarCard(o, imagem) {
+        const loja = o.storeName || 'Loja';
+        const titulo = o.title || 'Oferta especial';
+        const card = document.createElement('article');
+        card.className = 'product-card ' + cardsClass;
+        card.dataset.offerId = o.id;
+
+        const favorito = document.createElement('button');
+        favorito.className = 'favorite-button';
+        favorito.type = 'button';
+        favorito.setAttribute('aria-label', 'Favoritar');
+        favorito.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="favorite-icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>';
+
+        const conteudo = document.createElement('div');
+        const imagemBox = document.createElement('div');
+        imagemBox.className = 'product-image-wrapper';
+
+        if (imagem) {
+            const img = document.createElement('img');
+            img.src = imagem;
+            img.alt = titulo;
+            img.loading = 'lazy';
+            img.className = 'product-image';
+            imagemBox.appendChild(img);
+        }
+
+        const etiqueta = document.createElement('span');
+        etiqueta.className = 'product-promo-tag';
+        etiqueta.textContent = 'OFERTA';
+        imagemBox.appendChild(etiqueta);
+        conteudo.appendChild(imagemBox);
+
+        const cabecalho = document.createElement('div');
+        cabecalho.className = 'product-header-row';
+
+        const marca = document.createElement('span');
+        marca.className = 'product-brand truncate-text';
+        marca.textContent = loja;
+
+        const seguir = document.createElement('button');
+        seguir.className = 'follow-button';
+        seguir.type = 'button';
+        seguir.textContent = '+ Seguir';
+
+        if (Follow) {
+            const followId = Follow.criarId(loja);
+            const atualizar = () => {
+                const ativo = Follow.has(followId);
+                seguir.textContent = ativo ? 'Seguindo' : '+ Seguir';
+                seguir.classList.toggle('follow-button-active', ativo);
+                seguir.setAttribute('aria-pressed', String(ativo));
+            };
+            atualizar();
+            seguir.addEventListener('click', e => {
+                e.stopPropagation();
+                Follow.toggle({ id: followId, nome: loja });
+                atualizar();
+            });
+            Follow.onChange(atualizar);
+        }
+
+        cabecalho.append(marca, seguir);
+        conteudo.appendChild(cabecalho);
+
+        const nome = document.createElement('h4');
+        nome.className = 'product-title';
+        nome.textContent = titulo;
+        conteudo.appendChild(nome);
+
+        if (o.description) {
+            const descricao = document.createElement('p');
+            descricao.className = 'product-card-desc';
+            descricao.textContent = o.description;
+            conteudo.appendChild(descricao);
+        }
+
+        const preco = document.createElement('div');
+        preco.className = 'product-price-wrapper';
+
+        if (o.promo) {
+            const atual = document.createElement('span');
+            atual.className = 'product-price';
+            atual.textContent = Number(o.promo).toLocaleString('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            });
+            preco.appendChild(atual);
+        }
+
+        if (o.original) {
+            const anterior = document.createElement('s');
+            anterior.className = 'product-price-old';
+            anterior.textContent = Number(o.original).toLocaleString('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            });
+            preco.appendChild(anterior);
+        }
+
+        if (o.pct) {
+            const desconto = document.createElement('span');
+            desconto.className = 'product-discount';
+            desconto.textContent = Math.round(Number(o.pct)) + '% OFF';
+            preco.appendChild(desconto);
+        }
+
+        conteudo.appendChild(preco);
+        card.append(favorito, conteudo);
+
+        const link = document.createElement('a');
+        link.className = 'view-store-button';
+        link.textContent = 'Ver na loja →';
+        link.href = o.storeId === 'loja-zara'
+            ? '7-pagina-da-loja-zara.html#ofertas'
+            : '#';
+        card.appendChild(link);
+
+        if (Fav) {
+            const id = Fav.criarId(loja, titulo);
+            const atualizarFavorito = () => {
+                const ativo = Fav.has(id);
+                favorito.setAttribute('aria-pressed', String(ativo));
+                favorito.querySelector('svg').classList.toggle(
+                    'favorite-icon-filled', ativo
+                );
+            };
+            atualizarFavorito();
+            favorito.addEventListener('click', e => {
+                e.stopPropagation();
+                Fav.toggle({
+                    id,
+                    marca: loja,
+                    titulo,
+                    descricao: o.description || '',
+                    imagem,
+                    imgId: o.cover?.id || '',
+                    preco: o.promo || '',
+                    precoOriginal: o.original || '',
+                    desconto: o.pct ? Math.round(Number(o.pct)) + '% OFF' : '',
+                });
+                atualizarFavorito();
+            });
+            Fav.onChange(atualizarFavorito);
+        }
+
+        return card;
+    }
+
+    async function atualizarFeed() {
+        const ofertas = lerOfertas().filter(dataValida);
+        const existentes = new Set(
+            [...grid.querySelectorAll('.' + cardsClass)]
+                .map(card => card.dataset.offerId)
+        );
+
+        for (const o of ofertas) {
+            if (existentes.has(o.id)) continue;
+            const imagem = await imagemDaOferta(o);
+            grid.appendChild(criarCard(o, imagem));
+        }
+
+        const idsValidos = new Set(ofertas.map(o => o.id));
+        grid.querySelectorAll('.' + cardsClass).forEach(card => {
+            if (!idsValidos.has(card.dataset.offerId)) card.remove();
+        });
+
+        // ZARA sempre no início, preservando a ordem de inserção.
+        const cards = [...grid.children].filter(card =>
+            card.classList.contains('product-card')
+        );
+
+        const ehZara = card =>
+            (card.querySelector('.product-brand')?.textContent || '')
+                .trim().toLowerCase() === 'zara';
+
+        const zara = cards.filter(ehZara);
+        const outrasLojas = cards.filter(card => !ehZara(card));
+
+        [...zara, ...outrasLojas].forEach(card => {
+            grid.appendChild(card);
+        });
+    }
+
+    atualizarFeed();
+    window.addEventListener('storage', e => {
+        if (e.key === KEY) atualizarFeed();
+    });
+})();
+
+
+/* INTEGRACAO DE NOVIDADES NO FEED DO CONSUMIDOR */
+(function () {
+  'use strict';
+
+  const KEY = 'gruplace:lojista:novidades';
+  const DB = 'gruplace-lojista';
+  const grid = document.querySelector('.product-grid');
+  if (!grid) return;
+
+  const Fav = window.GruplaceFavorites;
+  const Follow = window.GruplaceFollow;
+  const urls = new Map();
+  const cardsClass = 'feed-publication-card';
+  let dbPromise;
+  let version = 0;
+
+  const style = document.createElement('style');
+  style.textContent = `
+    .feed-publication-card { display:flex; flex-direction:column; }
+    .feed-publication-card .publication-body {
+      display:flex; flex-direction:column; flex:1; min-width:0;
+    }
+    .feed-publication-card .product-image-wrapper { position:relative; }
+    .feed-publication-card .product-image-wrapper img,
+    .feed-publication-card .product-image-wrapper video {
+      width:100%; height:100%; object-fit:cover;
+    }
+    .feed-publication-card .publication-commercial {
+      margin:8px 0; font-weight:700; font-size:13px;
+    }
+    .feed-publication-card .publication-event {
+      display:grid; gap:5px; margin:8px 0; font-size:12px;
+    }
+    .feed-publication-card .view-store-button { margin-top:auto; }
+  `;
+  document.head.appendChild(style);
+
+  function readPosts() {
+    try {
+      const rows = JSON.parse(localStorage.getItem(KEY) || '[]');
+      const now = Date.now();
+
+      return rows.filter(post => {
+        if (!['published', 'scheduled'].includes(post.saved)) return false;
+        const date = new Date(post.publishAt).getTime();
+        if (!Number.isFinite(date) || date > now) return false;
+
+        const ev = post.event;
+        if (post.category === 'eventos' && ev) {
+          if (['cancelado', 'encerrado'].includes(ev.situation)) return false;
+          if (ev.date) {
+            const end = new Date(
+              `${ev.date}T${ev.end || ev.start || '23:59'}`
+            ).getTime();
+            if (Number.isFinite(end) && end < now) return false;
+          }
+        }
+        return true;
+      }).sort((a, b) =>
+        new Date(b.publishAt) - new Date(a.publishAt)
+      );
+    } catch (e) {
+      console.error('Erro ao ler novidades:', e);
+      return [];
+    }
+  }
+
+  function openDB() {
+    if (!dbPromise) {
+      dbPromise = new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB, 1);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    return dbPromise;
+  }
+
+  async function getMedia(id) {
+    if (!id) return '';
+    if (urls.has(id)) return urls.get(id);
+    const db = await openDB();
+    const item = await new Promise((resolve, reject) => {
+      const req = db.transaction('images', 'readonly')
+        .objectStore('images').get(id);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    if (!item?.blob) return '';
+    const url = URL.createObjectURL(item.blob);
+    urls.set(id, url);
+    return url;
+  }
+
+  function element(tag, cls, value) {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (value !== undefined) el.textContent = value;
+    return el;
+  }
+
+  const tags = {
+    produtos:'NOVIDADE', colecoes:'COLEÇÃO', reposicao:'REPOSIÇÃO',
+    marcas:'MARCA', eventos:'EVENTO', institucional:'LOJA'
+  };
+
+  function createCard(post) {
+    const loja = post.storeName || 'Loja';
+    const titulo = post.title || 'Novidade da loja';
+    const card = element('article', 'product-card ' + cardsClass);
+    card.dataset.newsId = post.id;
+
+    const favorite = element('button', 'favorite-button');
+    favorite.type = 'button';
+    favorite.setAttribute('aria-label', 'Favoritar');
+    favorite.innerHTML =
+      '<svg class="favorite-icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>';
+
+    const body = element('div', 'publication-body');
+    const imageBox = element('div', 'product-image-wrapper');
+    const tag = element('span', 'product-promo-tag',
+      tags[post.category] || 'NOVIDADE');
+    imageBox.appendChild(tag);
+
+    const header = element('div', 'product-header-row');
+    header.appendChild(element('span', 'product-brand truncate-text', loja));
+
+    const follow = element('button', 'follow-button', '+ Seguir');
+    follow.type = 'button';
+    if (Follow) {
+      const fid = Follow.criarId(loja);
+      const update = () => {
+        const active = Follow.has(fid);
+        follow.textContent = active ? 'Seguindo' : '+ Seguir';
+        follow.classList.toggle('follow-button-active', active);
+        follow.setAttribute('aria-pressed', String(active));
+      };
+      update();
+      follow.addEventListener('click', e => {
+        e.stopPropagation();
+        Follow.toggle({ id: fid, nome: loja });
+        update();
+      });
+      Follow.onChange(update);
+    }
+    header.appendChild(follow);
+
+    body.append(imageBox, header);
+    body.appendChild(element('h4', 'product-title', titulo));
+
+    if (post.description)
+      body.appendChild(element('p', 'product-card-desc', post.description));
+
+    if (post.commercialInfo)
+      body.appendChild(element('div', 'publication-commercial',
+        post.commercialInfo));
+
+    if (post.category === 'eventos' && post.event) {
+      const ev = post.event;
+      const info = element('div', 'publication-event');
+      if (ev.date) info.appendChild(element('span', '',
+        'Data: ' + ev.date.split('-').reverse().join('/') +
+        (ev.start ? ' · ' + ev.start : '') +
+        (ev.end ? '–' + ev.end : '')));
+      if (ev.location)
+        info.appendChild(element('span', '', 'Local: ' + ev.location));
+      body.appendChild(info);
+    }
+
+    if (post.cta?.label && post.cta?.url) {
+      try {
+        const url = new URL(post.cta.url, location.href);
+        if (['http:', 'https:'].includes(url.protocol)) {
+          const link = element('a', 'view-store-button', post.cta.label);
+          link.href = url.href;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          body.appendChild(link);
+        }
+      } catch (e) {
+        console.warn('Link de publicação inválido:', e);
+      }
+    }
+
+    card.append(favorite, body);
+
+    if (Fav) {
+      const id = Fav.criarId(loja, titulo);
+      const update = () => {
+        const active = Fav.has(id);
+        favorite.setAttribute('aria-pressed', String(active));
+        favorite.querySelector('svg')?.classList.toggle(
+          'favorite-icon-filled', active
+        );
+      };
+      update();
+      favorite.addEventListener('click', e => {
+        e.stopPropagation();
+        Fav.toggle({
+          id, marca:loja, titulo, descricao:post.description || '',
+          imagem:urls.get(post.media?.id) || '',
+          imgId:post.media?.id || ''
+        });
+        update();
+      });
+      Fav.onChange(update);
+    }
+
+    return card;
+  }
+
+  async function fillMedia(card, post, currentVersion) {
+    const box = card.querySelector('.product-image-wrapper');
+    try {
+      const url = await getMedia(post.media?.id);
+      if (currentVersion !== version || !card.isConnected) return;
+
+      if (url) {
+        const media = post.media;
+        const el = document.createElement(
+          media.kind === 'video' ? 'video' : 'img'
+        );
+        if (media.kind === 'video') {
+          el.controls = true;
+          el.playsInline = true;
+          el.preload = 'metadata';
+          el.src = url + '#t=0.1';
+        } else {
+          el.src = url;
+          el.alt = post.title || 'Imagem da publicação';
+          el.loading = 'lazy';
+          el.className = 'product-image';
+        }
+        box.insertBefore(el, box.firstChild);
+      } else {
+        box.appendChild(element('span', 'product-card-desc', 'Publicação'));
+      }
+    } catch (e) {
+      console.error('Erro ao carregar mídia da novidade:', e);
+    }
+  }
+
+  async function refresh() {
+    const currentVersion = ++version;
+    const posts = readPosts();
+
+    grid.querySelectorAll('.' + cardsClass).forEach(card => card.remove());
+
+    for (const post of posts) {
+      const card = createCard(post);
+      grid.appendChild(card);
+      fillMedia(card, post, currentVersion);
+    }
+  }
+
+  refresh();
+  window.addEventListener('storage', e => {
+    if (!e.key || e.key === KEY) refresh();
+  });
+  window.addEventListener('gruplace:news-changed', refresh);
+  window.addEventListener('focus', refresh);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refresh();
+  });
+  setInterval(refresh, 30000);
+})();
